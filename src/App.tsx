@@ -5,7 +5,7 @@ import './App.css'
 const navItems = [['Events', '#events'], ['Marquee sizes', '#sizes'], ['How it works', '#how-it-works'], ['Questions', '#questions']]
 
 function Logo() {
-  return <a className="brand" href="#top" aria-label="Silver Lining Marquee and Events home"><svg className="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30.5c4.6-7.4 10.4-11.1 16-11.1 6.4 0 11.4 3.5 16 11.1" /><path d="M10.5 34.5c7.2 3.7 19.8 3.7 27 0" /><circle cx="36.5" cy="15" r="2.7" /></svg><span><strong>Silver Lining</strong><small>Marquee &amp; Events</small></span></a>
+  return <a className="brand" href="#top" aria-label="Silver Lining Marquee and Events home"><svg className="brand-mark" viewBox="0 0 52 52" aria-hidden="true"><path className="marquee-roof" d="M6 19.5 26 5.5l20 14" /><path className="marquee-fascia" d="M9 21.5h34" /><path className="marquee-l" d="M30.5 16.5v19h10" /><path className="marquee-s" d="M29.5 18.7c-1.8-2.3-4.7-3.4-8.2-3.1-4.1.4-6.9 2.5-6.9 5.7 0 3.7 3.4 4.9 8.1 5.6 4.1.7 6.8 1.9 6.8 5.2 0 3.8-3.5 6-8.2 6-3.8 0-6.9-1.5-8.9-4.2" /><circle className="festoon-dot" cx="43.5" cy="13" r="2.6" /></svg><span><strong>Silver Lining</strong><small>Marquee &amp; Events</small></span></a>
 }
 
 function SilverLine() {
