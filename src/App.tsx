@@ -28,12 +28,16 @@ const serviceCards = [
 ]
 const reviewCards = [['We had a great experience with the marquee and event hire service.', 'Wedding client'], ['Great service, fast and efficient and very good communication.', 'Corporate event'], ['They were very professional and understood how to work with the space we had.', 'Private event']]
 const galleryItems = [
-  ['Wedding marquee', 'A considered setting for ceremony, dining and celebration.', '/gallery/wedding-marquee.webp'],
-  ['Birthday celebration', 'A bright, adaptable space for a special birthday gathering.', '/gallery/birthday-celebration.webp'],
-  ['Family celebration', 'Comfortable tables and finishing details for time together.', '/gallery/family-celebration.webp'],
-  ['Community celebration', 'Flexible event space for local occasions and shared moments.', '/gallery/community-celebration.webp'],
-  ['Corporate event', 'Practical marquee and event support for teams and clients.', '/gallery/corporate-event.webp'],
-  ['Marquee setup', 'A clean, welcoming marquee ready for your plans.', '/gallery/marquee-setup.webp'],
+  ['Wedding marquee', 'Recent wedding event', '/gallery/wedding-marquee.webp'],
+  ['Birthday celebration', 'Recent birthday event', '/gallery/birthday-celebration.webp'],
+  ['Family celebration', 'Recent family event', '/gallery/family-celebration.webp'],
+  ['Community celebration', 'Recent community event', '/gallery/community-celebration.webp'],
+  ['Corporate event', 'Recent corporate event', '/gallery/corporate-event.webp'],
+  ['Marquee setup', 'Recent marquee setup', '/gallery/marquee-setup.webp'],
+  ['Wedding reception', 'Recent wedding reception', '/gallery/wedding-reception.webp'],
+  ['Garden party', 'Recent garden party', '/gallery/garden-party.webp'],
+  ['Christening event', 'Recent christening event', '/gallery/christening-event.webp'],
+  ['Community gathering', 'Recent community gathering', '/gallery/community-gathering.webp'],
 ]
 const statValues = [200, 5, 100, 40]
 

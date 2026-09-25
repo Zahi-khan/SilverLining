@@ -101,6 +101,7 @@ body {
 .gallery-item figcaption span { font-size: .82rem; font-weight: 400; line-height: 1.4; color: var(--soft-grey); }
 .gallery-item-1 { grid-column: span 5; grid-row: span 2; }.gallery-item-1 img { min-height: 470px; }
 .gallery-item-2 { grid-column: span 4; }.gallery-item-3 { grid-column: span 3; }.gallery-item-4 { grid-column: span 3; }.gallery-item-5 { grid-column: span 4; }
+.gallery-item-6 { grid-column: span 5; }.gallery-item-7 { grid-column: span 4; grid-row: span 2; }.gallery-item-7 img { min-height: 470px; }.gallery-item-8 { grid-column: span 3; }.gallery-item-9 { grid-column: span 5; }.gallery-item-10 { grid-column: span 3; }
 
 .callback-contact { background: var(--grey); color: var(--ivory); }
 .callback-contact .eyebrow { color: #f3d78c; }
@@ -125,13 +126,23 @@ body {
     box-shadow: 0 16px 30px rgba(25, 25, 23, .2);
   }
   .hero-wedding { min-height: 100svh; background-position: 65% center; }
-  .services-grid, .gallery-grid { display: flex; flex-direction: column; gap: 18px; }
+  .services-grid { display: flex; flex-direction: column; gap: 18px; }
   .service-bubble, .bubble-1, .bubble-2, .bubble-3, .bubble-4, .bubble-5, .bubble-6 { margin: 0; min-height: 265px; width: 100%; }
   .service-bubble { border-radius: 22px; }
   .gallery-teaser-inner, .callback-contact-grid { grid-template-columns: 1fr; gap: 36px; }
   .gallery-teaser-images { min-height: 290px; }
-  .gallery-item, .gallery-item-1, .gallery-item-2, .gallery-item-3, .gallery-item-4, .gallery-item-5 { width: 100%; }
-  .gallery-item img, .gallery-item-1 img { min-height: 250px; max-height: 390px; }
+  .gallery-grid {
+    display: flex;
+    flex-direction: column;
+    height: min(72svh, 600px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .gallery-grid::-webkit-scrollbar { display: none; }
+  .gallery-item, .gallery-item-1, .gallery-item-2, .gallery-item-3, .gallery-item-4, .gallery-item-5, .gallery-item-6, .gallery-item-7, .gallery-item-8, .gallery-item-9, .gallery-item-10 { flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  .gallery-item img, .gallery-item-1 img, .gallery-item-7 img { height: calc(min(72svh, 600px) - 58px); min-height: 0; max-height: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
