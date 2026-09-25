@@ -6,6 +6,11 @@ import './EventCarousel.css'
 
 type Page = 'home' | 'sizes' | 'questions'
 const eventCards = [['Birthday parties', 'A bright, practical marquee for birthday celebrations at home or at your chosen venue.'], ['Weddings', 'A calm, considered marquee setting for your ceremony, reception and celebration.'], ['Family celebrations', 'Space for christenings, holy communions, poojas and garden parties.'], ['Community celebrations', 'Flexible sheltered space for local gatherings, fundraisers and community occasions.'], ['Corporate events', 'Practical event equipment and marquee hire for teams, clients and company occasions.']]
+const eventImages: Record<string, { src: string, alt: string }> = {
+  'Birthday parties': { src: '/events/birthday-parties.jpg', alt: 'White marquee set up beside a home for a birthday party' },
+  'Family celebrations': { src: '/events/family-celebrations.webp', alt: 'Family celebration tables set inside a decorated marquee' },
+  'Community celebrations': { src: '/events/community-celebrations.jpg', alt: 'Community celebration event setup' },
+}
 const reviewCards = [['We had a great experience with the marquee and event hire service.', 'Wedding client'], ['Great service, fast and efficient and very good communication.', 'Corporate event'], ['They were very professional and understood how to work with the space we had.', 'Private event']]
 const statValues = [10, 500, 100, 40]
 
@@ -26,7 +31,7 @@ function CardCarousel({ cards, type }: { cards: string[][], type: 'event' | 'rev
   const [current, setCurrent] = useState(0)
   useEffect(() => { const timer = window.setInterval(() => setCurrent((value) => (value + 1) % cards.length), type === 'event' ? 5000 : 3000); return () => window.clearInterval(timer) }, [cards.length, type])
   const move = (direction: number) => setCurrent((value) => (value + direction + cards.length) % cards.length)
-  return <div className={'mobile-carousel ' + type + '-carousel'} aria-live="polite">{cards.map(([title, copy], index) => <article className={'rolling-card ' + (index === current ? 'active' : '')} key={title}>{type === 'event' && (index === 0 ? <img className="event-photo" src="/events/birthday-parties.jpg" alt="White marquee set up beside a home for a birthday party" /> : <div className="event-photo-placeholder" role="img" aria-label={'Photo space for ' + title}><span>Event photograph</span></div>)}{type === 'review' && <span className="quote-mark">“</span>}<h3>{title}</h3><p>{type === 'review' ? '— ' + copy : copy}</p></article>)}<div className="carousel-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous slide">Previous</button><div className="carousel-dots" aria-hidden="true">{cards.map((card, index) => <i className={index === current ? 'active' : ''} key={card[0]} />)}</div><button type="button" onClick={() => move(1)} aria-label="Next slide">Next</button></div></div>
+  return <div className={'mobile-carousel ' + type + '-carousel'} aria-live="polite">{cards.map(([title, copy], index) => <article className={'rolling-card ' + (index === current ? 'active' : '')} key={title}>{type === 'event' && (eventImages[title] ? <img className="event-photo" src={eventImages[title].src} alt={eventImages[title].alt} /> : <div className="event-photo-placeholder" role="img" aria-label={'Photo space for ' + title}><span>Approved event photograph coming soon</span></div>)}{type === 'review' && <span className="quote-mark">“</span>}<h3>{title}</h3><p>{type === 'review' ? '— ' + copy : copy}</p></article>)}<div className="carousel-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous slide">Previous</button><div className="carousel-dots" aria-hidden="true">{cards.map((card, index) => <i className={index === current ? 'active' : ''} key={card[0]} />)}</div><button type="button" onClick={() => move(1)} aria-label="Next slide">Next</button></div></div>
 }
 function ReviewForm() {
   const [message, setMessage] = useState('')
