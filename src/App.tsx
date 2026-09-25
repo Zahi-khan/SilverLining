@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, TouchEvent } from 'react'
 import './App.css'
-import './ReviewForm.css'
 import './EventCarousel.css'
 import './Branding.css'
 import './CallbackForm.css'
 import './HeroImage.css'
 import './Splash.css'
 import './SiteRefresh.css'
+import './GoogleReview.css'
 
 type Page = 'home' | 'sizes' | 'questions' | 'gallery' | 'privacy' | 'terms'
 type CallbackDetails = { name: string, phone: string, date: string, eventType: string, guests: string, location: string, postcode: string, vision: string }
@@ -71,21 +71,6 @@ function CardCarousel({ cards, type }: { cards: string[][], type: 'event' | 'rev
   }
   return <div className={'mobile-carousel ' + type + '-carousel'} aria-live="polite" onTouchStart={startSwipe} onTouchEnd={endSwipe}>{cards.map(([title, copy], index) => <article className={'rolling-card ' + (index === current ? 'active' : '')} key={title}>{type === 'event' && (eventImages[title] ? <img className="event-photo" src={eventImages[title].src} alt={eventImages[title].alt} /> : <div className="event-photo-placeholder" role="img" aria-label={'Photo space for ' + title}><span>Approved event photograph coming soon</span></div>)}{type === 'review' && <span className="quote-mark">“</span>}<h3>{title}</h3><p>{type === 'review' ? '— ' + copy : copy}</p></article>)}<div className="carousel-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous slide">Previous</button><div className="carousel-dots" aria-hidden="true">{cards.map((card, index) => <i className={index === current ? 'active' : ''} key={card[0]} />)}</div><button type="button" onClick={() => move(1)} aria-label="Next slide">Next</button></div></div>
 }
-function ReviewForm() {
-  const [message, setMessage] = useState('')
-  async function sendReview(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    setMessage('Sending your review…')
-    try {
-      const response = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) })
-      if (!response.ok) throw new Error('Email delivery is unavailable')
-      form.reset()
-      setMessage('Thank you — your review has been sent to the team.')
-    } catch { setMessage('Review email is not configured yet. Please try again later.') }
-  }
-  return <form className="review-form" onSubmit={sendReview}><h3>Leave a review</h3><p>Tell us about your experience. It is sent directly to the Silver Lining team.</p><label>Your name<input name="name" minLength={2} maxLength={80} required /></label><label>Event type<input name="eventType" maxLength={80} required /></label><label>Your review<textarea name="review" minLength={10} maxLength={1000} rows={4} required /></label><button className="button" type="submit">Send your review</button><p role="status">{message}</p></form>
-}
 function LocationCard() {
   return <aside className="location-card"><p className="eyebrow">Visit or collect</p><h3>Find Silver Lining</h3><p>46 Bedgrove, Aylesbury, HP21 7BD, United Kingdom</p><p><strong>Working hours:</strong><br />09:00–21:00 daily<br />Sundays by appointment</p><a className="quiet-link" href="https://www.google.com/maps/search/?api=1&query=46+Bedgrove%2C+Aylesbury%2C+HP21+7BD" target="_blank" rel="noreferrer">Open in Maps</a><div className="map-embed"><iframe title="Map showing 46 Bedgrove, Aylesbury" src="https://www.google.com/maps?q=46+Bedgrove,+Aylesbury,+HP21+7BD,+United+Kingdom&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></aside>
 }
@@ -131,7 +116,7 @@ function Home({ goTo }: { goTo: (page: Page) => void }) {
     <section className="section gallery-teaser"><div className="shell gallery-teaser-inner"><div><p className="eyebrow">Recently conducted events</p><h2>See celebrations taking shape</h2><p>Take a look through a selection of marquee settings, family occasions and thoughtful finishing details.</p><button className="button glow-button" onClick={() => goTo('gallery')}>Visit the gallery</button></div><div className="gallery-teaser-images"><img src="/events/family-celebrations.webp" alt="Family celebration inside a marquee" /><img src="/events/wedding-event.webp" alt="Wedding marquee setting" /></div></div></section>
     <section className="section cream-panel"><div className="shell why-grid"><div className="section-title"><p className="eyebrow">Why choose us</p><h2>Careful planning. Friendly, practical service.</h2><p>We provide premium marquee hire tailored to your guest count and available space, with delivery, set-up and takedown included in the plan.</p></div><Stats /></div></section>
     <section className="section shell review-section"><div className="section-title"><p className="eyebrow">Kind words from our clients</p><h2>Five-star feedback, shared with thanks</h2><p className="rating-line"><span>★★★★★</span> 5.0 customer rating</p></div><CardCarousel cards={reviewCards} type="review" /></section>
-    <section className="section cream-panel"><div className="shell"><ReviewForm /></div></section>
+    <section className="section cream-panel"><div className="shell google-review-cta"><div><p className="eyebrow">Share your experience</p><h2>Leave a review on Google</h2><p>Your feedback helps future customers feel confident in their plans with Silver Lining.</p></div><a className="button glow-button" href="https://g.page/r/CdW-yaN7Pg4jEAE/review" target="_blank" rel="noreferrer">Review us on Google</a></div></section>
     <CallbackForm /></main>
 }
 function SizesPage({ goHome }: { goHome: () => void }) {
@@ -147,7 +132,7 @@ function QuestionsPage({ goHome, goTo }: { goHome: () => void, goTo: (page: Page
 }
 function LegalPage({ type, goHome }: { type: 'privacy' | 'terms', goHome: () => void }) {
   const privacy = type === 'privacy'
-  return <main className="detail-page"><div className="shell legal-page"><Back goHome={goHome} /><p className="eyebrow">{privacy ? 'Privacy policy' : 'Terms and conditions'}</p><h1>{privacy ? 'How we handle your information' : 'Terms for marquee and event hire'}</h1>{privacy ? <><p>Silver Lining Marquee &amp; Event Hire Ltd collects the information you provide in a callback or review form so we can respond to your enquiry and provide our services.</p><h2>What we collect</h2><p>This may include your name, phone number, event date, event type, guest numbers and any review you choose to send.</p><h2>How we use it</h2><p>We use your information to contact you about your enquiry, plan services you request, and manage customer feedback. We do not use it for unrelated marketing without your separate permission.</p><h2>Your choices</h2><p>You can ask us to access, correct or delete your personal information by contacting the business directly. Callback requests from this website are limited to one per browser in a 24-hour period to reduce spam.</p></> : <><p>These website terms explain the basis on which we discuss marquee and event equipment hire. They do not replace the written hire agreement provided for your event.</p><h2>Quotes and availability</h2><p>Quotes depend on your date, location, guest numbers, access and chosen equipment. A callback request does not confirm availability or create a booking.</p><h2>Event requirements</h2><p>Site access, ground conditions, utilities, weather, delivery and set-up requirements are confirmed before hire. The final terms, payment schedule, cancellation arrangements and responsibilities are set out in the written hire agreement.</p><h2>Contact</h2><p>For questions about these terms or your hire, contact Silver Lining Marquee &amp; Event Hire Ltd directly.</p></>}</div></main>
+  return <main className="detail-page"><div className="shell legal-page"><Back goHome={goHome} /><p className="eyebrow">{privacy ? 'Privacy policy' : 'Terms and conditions'}</p><h1>{privacy ? 'How we handle your information' : 'Terms for marquee and event hire'}</h1>{privacy ? <><p>Silver Lining Marquee &amp; Event Hire Ltd collects the information you provide in a callback form so we can respond to your enquiry and provide our services.</p><h2>What we collect</h2><p>This may include your name, phone number, event date, event type, guest numbers, venue information, postcode and event requirements.</p><h2>How we use it</h2><p>We use your information to contact you about your enquiry and plan services you request. We do not use it for unrelated marketing without your separate permission.</p><h2>Google reviews</h2><p>Our review link takes you to Google. Reviews submitted there are governed by Google’s own privacy terms and policies.</p><h2>Your choices</h2><p>You can ask us to access, correct or delete your personal information by contacting the business directly. Callback requests from this website are limited to one per browser in a 24-hour period to reduce spam.</p></> : <><p>These website terms explain the basis on which we discuss marquee and event equipment hire. They do not replace the written hire agreement provided for your event.</p><h2>Quotes and availability</h2><p>Quotes depend on your date, location, guest numbers, access and chosen equipment. A callback request does not confirm availability or create a booking.</p><h2>Event requirements</h2><p>Site access, ground conditions, utilities, weather, delivery and set-up requirements are confirmed before hire. The final terms, payment schedule, cancellation arrangements and responsibilities are set out in the written hire agreement.</p><h2>Contact</h2><p>For questions about these terms or your hire, contact Silver Lining Marquee &amp; Event Hire Ltd directly.</p></>}</div></main>
 }
 function App() {
   const [page, setPage] = useState<Page>('home')

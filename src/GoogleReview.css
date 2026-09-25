@@ -1,0 +1,23 @@
+.google-review-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.google-review-cta h2 {
+  font-size: clamp(2rem, 3vw, 3.1rem);
+  margin: 0 0 12px;
+}
+
+.google-review-cta p {
+  max-width: 58ch;
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .google-review-cta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
