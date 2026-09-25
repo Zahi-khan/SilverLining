@@ -1,0 +1,9 @@
+.splash-brand {
+  animation-duration: 1.5s;
+}
+
+@media (max-width: 800px) {
+  .splash-brand {
+    animation-duration: .75s;
+  }
+}
