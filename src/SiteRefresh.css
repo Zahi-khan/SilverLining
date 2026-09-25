@@ -74,12 +74,12 @@ body {
   color: #fffdf8;
   box-shadow: 0 14px 32px rgba(49, 49, 46, .14);
   transition: transform .3s ease, box-shadow .3s ease;
-  animation: serviceFloat 5.5s ease-in-out infinite;
+  animation: serviceFloat 9s ease-in-out infinite;
 }
 
 .service-bubble:hover { animation-play-state: paused; transform: translateY(-7px) scale(1.025); box-shadow: 0 22px 42px rgba(49, 49, 46, .24); }
 .bubble-2, .bubble-5 { animation-delay: -1.6s; }.bubble-3, .bubble-6 { animation-delay: -3.2s; }.bubble-4 { animation-delay: -4.4s; }
-@keyframes serviceFloat { 50% { transform: translateY(-7px); } }
+@keyframes serviceFloat { 50% { transform: translateY(-3px); } }
 .service-bubble img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .service-bubble::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 30, 28, .08), rgba(30, 30, 28, .84)); z-index: -1; }
 .service-bubble div { position: absolute; inset: auto 28px 27px; }
