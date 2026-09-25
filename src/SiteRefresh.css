@@ -114,7 +114,7 @@ body {
 
 @media (max-width: 800px) {
   .site-header { position: fixed; }
-  .hero-wedding { min-height: calc(100svh - 84px); background-position: 65% center; }
+  .hero-wedding { min-height: 100svh; background-position: 65% center; }
   .services-grid, .gallery-grid { display: flex; flex-direction: column; gap: 18px; }
   .service-bubble, .bubble-1, .bubble-2, .bubble-3, .bubble-4, .bubble-5, .bubble-6 { margin: 0; min-height: 265px; width: 100%; }
   .service-bubble { border-radius: 22px; }
