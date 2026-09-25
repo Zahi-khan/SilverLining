@@ -75,15 +75,22 @@ function LocationCard() {
   return <aside className="location-card"><p className="eyebrow">Visit or collect</p><h3>Find Silver Lining</h3><p>46 Bedgrove, Aylesbury, HP21 7BD, United Kingdom</p><p><strong>Working hours:</strong><br />09:00–21:00 daily<br />Sundays by appointment</p><a className="quiet-link" href="https://www.google.com/maps/search/?api=1&query=46+Bedgrove%2C+Aylesbury%2C+HP21+7BD" target="_blank" rel="noreferrer">Open in Maps</a><div className="map-embed"><iframe title="Map showing 46 Bedgrove, Aylesbury" src="https://www.google.com/maps?q=46+Bedgrove,+Aylesbury,+HP21+7BD,+United+Kingdom&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></aside>
 }
 function CallbackForm() {
-  const cooldownKey = 'silver-lining-callback-requested-at'
+  const cooldownKey = 'silver-lining-callback-request-times'
   const [details, setDetails] = useState<CallbackDetails | null>(null)
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
+  function recentRequests() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(cooldownKey) ?? '[]') as unknown
+      const cutoff = Date.now() - 86_400_000
+      return Array.isArray(saved) ? saved.filter((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > cutoff) : []
+    } catch { return [] }
+  }
   function checkCooldown() {
-    const previous = Number(window.localStorage.getItem(cooldownKey) ?? 0)
-    const remaining = previous + 86_400_000 - Date.now()
-    if (remaining <= 0) return false
-    setMessage('You have already made a callback request from this browser. Please try again after 24 hours.')
+    const requests = recentRequests()
+    if (requests.length < 5) return false
+    const nextAvailable = new Date(Math.min(...requests) + 86_400_000)
+    setMessage(`This browser has reached the limit of 5 callback requests in 24 hours. Please try again after ${nextAvailable.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`)
     return true
   }
   function reviewRequest(event: FormEvent<HTMLFormElement>) {
@@ -99,7 +106,7 @@ function CallbackForm() {
     try {
       const response = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
       if (!response.ok) throw new Error('Lead delivery unavailable')
-      window.localStorage.setItem(cooldownKey, String(Date.now()))
+      window.localStorage.setItem(cooldownKey, JSON.stringify([...recentRequests(), Date.now()]))
       setDetails(null)
       setMessage('Thank you, your callback has been registered.')
     } catch { setMessage('We could not register your callback request right now. Please try again later or contact the team directly.') } finally { setSending(false) }
@@ -132,7 +139,7 @@ function QuestionsPage({ goHome, goTo }: { goHome: () => void, goTo: (page: Page
 }
 function LegalPage({ type, goHome }: { type: 'privacy' | 'terms', goHome: () => void }) {
   const privacy = type === 'privacy'
-  return <main className="detail-page"><div className="shell legal-page"><Back goHome={goHome} /><p className="eyebrow">{privacy ? 'Privacy policy' : 'Terms and conditions'}</p><h1>{privacy ? 'How we handle your information' : 'Terms for marquee and event hire'}</h1>{privacy ? <><p>Silver Lining Marquee &amp; Event Hire Ltd collects the information you provide in a callback form so we can respond to your enquiry and provide our services.</p><h2>What we collect</h2><p>This may include your name, phone number, event date, event type, guest numbers, venue information, postcode and event requirements.</p><h2>How we use it</h2><p>We use your information to contact you about your enquiry and plan services you request. We do not use it for unrelated marketing without your separate permission.</p><h2>Google reviews</h2><p>Our review link takes you to Google. Reviews submitted there are governed by Google’s own privacy terms and policies.</p><h2>Your choices</h2><p>You can ask us to access, correct or delete your personal information by contacting the business directly. Callback requests from this website are limited to one per browser in a 24-hour period to reduce spam.</p></> : <><p>These website terms explain the basis on which we discuss marquee and event equipment hire. They do not replace the written hire agreement provided for your event.</p><h2>Quotes and availability</h2><p>Quotes depend on your date, location, guest numbers, access and chosen equipment. A callback request does not confirm availability or create a booking.</p><h2>Event requirements</h2><p>Site access, ground conditions, utilities, weather, delivery and set-up requirements are confirmed before hire. The final terms, payment schedule, cancellation arrangements and responsibilities are set out in the written hire agreement.</p><h2>Contact</h2><p>For questions about these terms or your hire, contact Silver Lining Marquee &amp; Event Hire Ltd directly.</p></>}</div></main>
+  return <main className="detail-page"><div className="shell legal-page"><Back goHome={goHome} /><p className="eyebrow">{privacy ? 'Privacy policy' : 'Terms and conditions'}</p><h1>{privacy ? 'How we handle your information' : 'Terms for marquee and event hire'}</h1>{privacy ? <><p>Silver Lining Marquee &amp; Event Hire Ltd collects the information you provide in a callback form so we can respond to your enquiry and provide our services.</p><h2>What we collect</h2><p>This may include your name, phone number, event date, event type, guest numbers, venue information, postcode and event requirements.</p><h2>How we use it</h2><p>We use your information to contact you about your enquiry and plan services you request. We do not use it for unrelated marketing without your separate permission.</p><h2>Google reviews</h2><p>Our review link takes you to Google. Reviews submitted there are governed by Google’s own privacy terms and policies.</p><h2>Your choices</h2><p>You can ask us to access, correct or delete your personal information by contacting the business directly. Callback requests from this website are limited to five per browser in a rolling 24-hour period to reduce spam.</p></> : <><p>These website terms explain the basis on which we discuss marquee and event equipment hire. They do not replace the written hire agreement provided for your event.</p><h2>Quotes and availability</h2><p>Quotes depend on your date, location, guest numbers, access and chosen equipment. A callback request does not confirm availability or create a booking.</p><h2>Event requirements</h2><p>Site access, ground conditions, utilities, weather, delivery and set-up requirements are confirmed before hire. The final terms, payment schedule, cancellation arrangements and responsibilities are set out in the written hire agreement.</p><h2>Contact</h2><p>For questions about these terms or your hire, contact Silver Lining Marquee &amp; Event Hire Ltd directly.</p></>}</div></main>
 }
 function App() {
   const [page, setPage] = useState<Page>('home')
