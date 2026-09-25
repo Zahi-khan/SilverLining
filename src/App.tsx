@@ -31,7 +31,6 @@ const galleryItems = [
   ['Recent event 1', 'Recently conducted event', '/gallery/1.webp'],
   ['Recent event 2', 'Recently conducted event', '/gallery/2.webp'],
   ['Recent event 3', 'Recently conducted event', '/gallery/3.webp'],
-  ['Recent event 4', 'Recently conducted event', '/gallery/4.webp'],
   ['Recent event 5', 'Recently conducted event', '/gallery/5.webp'],
   ['Recent event 6', 'Recently conducted event', '/gallery/6.webp'],
   ['Recent event 7', 'Recently conducted event', '/gallery/7.webp'],
