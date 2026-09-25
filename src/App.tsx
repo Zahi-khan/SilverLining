@@ -28,16 +28,19 @@ const serviceCards = [
 ]
 const reviewCards = [['We had a great experience with the marquee and event hire service.', 'Wedding client'], ['Great service, fast and efficient and very good communication.', 'Corporate event'], ['They were very professional and understood how to work with the space we had.', 'Private event']]
 const galleryItems = [
-  ['Wedding marquee', 'Recent wedding event', '/gallery/wedding-marquee.webp'],
-  ['Birthday celebration', 'Recent birthday event', '/gallery/birthday-celebration.webp'],
-  ['Family celebration', 'Recent family event', '/gallery/family-celebration.webp'],
-  ['Community celebration', 'Recent community event', '/gallery/community-celebration.webp'],
-  ['Corporate event', 'Recent corporate event', '/gallery/corporate-event.webp'],
-  ['Marquee setup', 'Recent marquee setup', '/gallery/marquee-setup.webp'],
-  ['Wedding reception', 'Recent wedding reception', '/gallery/wedding-reception.webp'],
-  ['Garden party', 'Recent garden party', '/gallery/garden-party.webp'],
-  ['Christening event', 'Recent christening event', '/gallery/christening-event.webp'],
-  ['Community gathering', 'Recent community gathering', '/gallery/community-gathering.webp'],
+  ['Recent event 1', 'Recently conducted event', '/gallery/1.webp'],
+  ['Recent event 2', 'Recently conducted event', '/gallery/2.webp'],
+  ['Recent event 3', 'Recently conducted event', '/gallery/3.webp'],
+  ['Recent event 4', 'Recently conducted event', '/gallery/4.webp'],
+  ['Recent event 5', 'Recently conducted event', '/gallery/5.webp'],
+  ['Recent event 6', 'Recently conducted event', '/gallery/6.webp'],
+  ['Recent event 7', 'Recently conducted event', '/gallery/7.webp'],
+  ['Recent event 8', 'Recently conducted event', '/gallery/8.webp'],
+  ['Recent event 9', 'Recently conducted event', '/gallery/9.webp'],
+  ['Recent event 10', 'Recently conducted event', '/gallery/10.webp'],
+  ['Recent event 11', 'Recently conducted event', '/gallery/11.webp'],
+  ['Recent event 12', 'Recently conducted event', '/gallery/12.webp'],
+  ['Recent event 13', 'Recently conducted event', '/gallery/13.webp'],
 ]
 const statValues = [200, 5, 100, 40]
 
@@ -134,8 +137,29 @@ function SizesPage({ goHome }: { goHome: () => void }) {
   const options = [['Small gathering', 'An intimate setup for close family and friends.', 'We’ll discuss guest numbers, furniture and space.'], ['Celebration space', 'For weddings, birthdays and larger garden occasions.', 'We’ll plan seating, flooring and the flow of your event.'], ['Large event', 'For corporate or community occasions with more room to plan.', 'We’ll discuss access, equipment and your complete event layout.']]
   return <main className="detail-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Marquee sizes</p><h1>Find a marquee that feels right for your guests.</h1><p>Every marquee plan is tailored to your venue, guest count and occasion. This page gives you a comfortable starting point; the team confirms every layout with you.</p></div><div className="size-stack">{options.map(([title, copy, detail]) => <article key={title}><h2>{title}</h2><p>{copy}</p><span>{detail}</span></article>)}</div><a className="button glow-button" href="#callback" onClick={goHome}>Request a callback</a></div></main>
 }
+function GalleryGrid() {
+  const [current, setCurrent] = useState(0)
+  const [mobile, setMobile] = useState(false)
+  const [timerReset, setTimerReset] = useState(0)
+  const touchStart = useRef<{ x: number, y: number } | null>(null)
+  useEffect(() => { const update = () => setMobile(window.matchMedia('(max-width: 800px)').matches); update(); window.addEventListener('resize', update); return () => window.removeEventListener('resize', update) }, [])
+  useEffect(() => { if (!mobile) return; const timer = window.setInterval(() => setCurrent((value) => (value + 1) % galleryItems.length), 3000); return () => window.clearInterval(timer) }, [mobile, timerReset])
+  const move = (direction: number) => { setCurrent((value) => (value + direction + galleryItems.length) % galleryItems.length); setTimerReset((value) => value + 1) }
+  const beginSwipe = (event: TouchEvent<HTMLDivElement>) => { const touch = event.changedTouches[0]; touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null }
+  const finishSwipe = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current
+    const touch = event.changedTouches[0]
+    touchStart.current = null
+    if (!start || !touch) return
+    const horizontal = touch.clientX - start.x
+    const vertical = touch.clientY - start.y
+    const distance = Math.abs(horizontal) > Math.abs(vertical) ? horizontal : vertical
+    if (Math.abs(distance) >= 45) move(distance < 0 ? 1 : -1)
+  }
+  return <div className="gallery-carousel" onTouchStart={beginSwipe} onTouchEnd={finishSwipe} aria-live="polite"><div className="gallery-grid">{galleryItems.map(([title, subtitle, src], index) => <figure className={'gallery-item gallery-item-' + (index + 1) + (index === current ? ' active' : '')} key={src}><img src={src} alt={title} /><figcaption><strong>{title}</strong><span>{subtitle}</span></figcaption></figure>)}</div><div className="gallery-mobile-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous gallery image">Previous</button><span>{current + 1} / {galleryItems.length}</span><button type="button" onClick={() => move(1)} aria-label="Next gallery image">Next</button></div></div>
+}
 function GalleryPage({ goHome }: { goHome: () => void }) {
-  return <main className="detail-page gallery-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Recently conducted events</p><h1>Celebrations, carefully brought together.</h1><p>A small glimpse of the types of event spaces and occasions Silver Lining helps create.</p></div><div className="gallery-grid">{galleryItems.map(([title, subtitle, src], index) => <figure className={'gallery-item gallery-item-' + (index + 1)} key={title}><img src={src} alt={title} /><figcaption><strong>{title}</strong><span>{subtitle}</span></figcaption></figure>)}</div></div></main>
+  return <main className="detail-page gallery-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Recently conducted events</p><h1>Celebrations, carefully brought together.</h1><p>A small glimpse of the types of event spaces and occasions Silver Lining helps create.</p></div><GalleryGrid /></div></main>
 }
 function QuestionsPage({ goHome, goTo }: { goHome: () => void, goTo: (page: Page) => void }) {
   const questions = [['How do I choose a marquee size?', 'Guest numbers, the type of event and your available space all help determine the right setup.'], ['Can I check a date?', 'Yes. Send a callback request with your preferred date. The team confirms availability after discussing your event.'], ['What can I hire besides a marquee?', 'We also provide tables and chairs, carpeting and flooring, chafing dishes, delivery, set-up and takedown.'], ['How far do you travel?', 'We cover Aylesbury and surrounding areas, up to 40 miles away.']]

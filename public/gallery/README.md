@@ -1,16 +1,19 @@
 # Gallery images
 
-Replace the images in this folder with approved `.webp` photographs using the same filenames. The gallery will update automatically, including its title and subtitle.
+Replace the images in this folder with approved `.webp` photographs using the same filenames. The gallery will update automatically. Captions are currently placeholders and can be updated once you provide the final titles.
 
 | Filename | Gallery title | Subtitle |
 | --- | --- | --- |
-| `wedding-marquee.webp` | Wedding marquee | Recent wedding event |
-| `birthday-celebration.webp` | Birthday celebration | Recent birthday event |
-| `family-celebration.webp` | Family celebration | Recent family event |
-| `community-celebration.webp` | Community celebration | Recent community event |
-| `corporate-event.webp` | Corporate event | Recent corporate event |
-| `marquee-setup.webp` | Marquee setup | Recent marquee setup |
-| `wedding-reception.webp` | Wedding reception | Recent wedding reception |
-| `garden-party.webp` | Garden party | Recent garden party |
-| `christening-event.webp` | Christening event | Recent christening event |
-| `community-gathering.webp` | Community gathering | Recent community gathering |
+| `1.webp` | Recent event 1 | Placeholder caption |
+| `2.webp` | Recent event 2 | Placeholder caption |
+| `3.webp` | Recent event 3 | Placeholder caption |
+| `4.webp` | Recent event 4 | Placeholder caption |
+| `5.webp` | Recent event 5 | Placeholder caption |
+| `6.webp` | Recent event 6 | Placeholder caption |
+| `7.webp` | Recent event 7 | Placeholder caption |
+| `8.webp` | Recent event 8 | Placeholder caption |
+| `9.webp` | Recent event 9 | Placeholder caption |
+| `10.webp` | Recent event 10 | Placeholder caption |
+| `11.webp` | Recent event 11 | Placeholder caption |
+| `12.webp` | Recent event 12 | Placeholder caption |
+| `13.webp` | Recent event 13 | Placeholder caption |
