@@ -1,0 +1,96 @@
+.home-page > .hero,
+.home-page > .section,
+.detail-page > .shell {
+  animation: pageFade .7s ease both;
+}
+
+@keyframes pageFade {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-wedding {
+  min-height: calc(100vh - 84px);
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(90deg, rgba(29, 29, 27, .8), rgba(29, 29, 27, .38)), url('/events/wedding-event.webp') center / cover;
+}
+
+.hero-wedding .hero-grid { grid-template-columns: minmax(0, 650px); }
+.hero-wedding .lead { color: #fff9ef; }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+  margin-top: 46px;
+}
+
+.service-bubble {
+  min-height: 280px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 45% 55% 48% 52% / 48% 42% 58% 52%;
+  color: #fffdf8;
+  box-shadow: 0 14px 32px rgba(49, 49, 46, .14);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.service-bubble:hover { transform: translateY(-7px) scale(1.025); box-shadow: 0 22px 42px rgba(49, 49, 46, .24); }
+.service-bubble img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.service-bubble::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 30, 28, .08), rgba(30, 30, 28, .84)); z-index: -1; }
+.service-bubble div { position: absolute; inset: auto 28px 27px; }
+.service-bubble h3 { margin: 0 0 8px; font-size: 1.45rem; }
+.service-bubble p { margin: 0; font-size: .9rem; line-height: 1.45; }
+.bubble-1 { grid-column: span 4; min-height: 355px; }
+.bubble-2 { grid-column: span 4; margin-top: 48px; }
+.bubble-3 { grid-column: span 4; min-height: 325px; }
+.bubble-4 { grid-column: 2 / span 4; margin-top: -20px; }
+.bubble-5 { grid-column: span 4; min-height: 350px; }
+.bubble-6 { grid-column: span 3; margin-top: 32px; }
+
+.gallery-teaser { background: var(--grey); color: var(--ivory); }
+.gallery-teaser .eyebrow { color: #f3d78c; }
+.gallery-teaser-inner { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 70px; }
+.gallery-teaser-inner h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.16; }
+.gallery-teaser-inner p { max-width: 50ch; }
+.gallery-teaser-images { min-height: 330px; position: relative; }
+.gallery-teaser-images img { position: absolute; width: min(52%, 310px); height: 255px; object-fit: cover; border-radius: 9px; border: 6px solid var(--ivory); box-shadow: 0 16px 38px rgba(0, 0, 0, .28); }
+.gallery-teaser-images img:first-child { left: 2%; top: 55px; transform: rotate(-4deg); }
+.gallery-teaser-images img:last-child { right: 5%; top: 0; transform: rotate(4deg); }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 22px; margin-top: 50px; }
+.gallery-item { margin: 0; overflow: hidden; border-radius: 9px; background: var(--ivory); box-shadow: 0 12px 28px rgba(49, 49, 46, .1); }
+.gallery-item img { display: block; width: 100%; height: 100%; min-height: 245px; object-fit: cover; transition: transform .4s ease; }
+.gallery-item:hover img { transform: scale(1.04); }
+.gallery-item figcaption { padding: 12px 15px; font-weight: 700; }
+.gallery-item-1 { grid-column: span 5; grid-row: span 2; }.gallery-item-1 img { min-height: 470px; }
+.gallery-item-2 { grid-column: span 4; }.gallery-item-3 { grid-column: span 3; }.gallery-item-4 { grid-column: span 3; }.gallery-item-5 { grid-column: span 4; }
+
+.callback-contact { background: var(--grey); color: var(--ivory); }
+.callback-contact .eyebrow { color: #f3d78c; }
+.callback-contact-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 58px; margin-top: 38px; }
+.callback-contact .callback-form input, .callback-contact .callback-form select, .callback-contact .callback-form textarea { background: #fffdf8; color: var(--grey); }
+.callback-contact .callback-form textarea { resize: vertical; border: 1px solid var(--line); border-radius: 7px; padding: 10px; font: inherit; }
+.callback-contact .callback-form label span { font-weight: 400; color: #f2e9d9; font-size: .8rem; }
+.location-card { border: 1px solid rgba(255, 253, 248, .28); border-radius: 10px; padding: 25px; background: rgba(255, 253, 248, .08); }
+.location-card h3 { margin: 0 0 9px; font-size: 1.55rem; }.location-card p { line-height: 1.55; }.location-card .quiet-link { color: var(--ivory); display: inline-block; margin-bottom: 19px; }
+.location-card .map-embed { height: 240px; }
+
+@media (max-width: 800px) {
+  .hero-wedding { min-height: calc(100svh - 84px); background-position: 65% center; }
+  .services-grid, .gallery-grid { display: flex; flex-direction: column; gap: 18px; }
+  .service-bubble, .bubble-1, .bubble-2, .bubble-3, .bubble-4, .bubble-5, .bubble-6 { margin: 0; min-height: 265px; width: 100%; }
+  .service-bubble { border-radius: 22px; }
+  .gallery-teaser-inner, .callback-contact-grid { grid-template-columns: 1fr; gap: 36px; }
+  .gallery-teaser-images { min-height: 290px; }
+  .gallery-item, .gallery-item-1, .gallery-item-2, .gallery-item-3, .gallery-item-4, .gallery-item-5 { width: 100%; }
+  .gallery-item img, .gallery-item-1 img { min-height: 250px; max-height: 390px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page > .hero, .home-page > .section, .detail-page > .shell { animation: none; }
+}

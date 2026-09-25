@@ -7,12 +7,10 @@ import './Branding.css'
 import './CallbackForm.css'
 import './HeroImage.css'
 import './Splash.css'
-import './LumiChat.css'
+import './SiteRefresh.css'
 
-type Page = 'home' | 'sizes' | 'questions' | 'privacy' | 'terms'
-type CallbackDetails = { name: string, phone: string, date: string, eventType: string, guests: string }
-type ChatMessage = { role: 'user' | 'assistant', text: string, sources?: { title: string, url: string }[] }
-const eventCards = [['Birthday parties', 'A bright, practical marquee for birthday celebrations at home or at your chosen venue.'], ['Weddings', 'A calm, considered marquee setting for your ceremony, reception and celebration.'], ['Family celebrations', 'Space for christenings, holy communions, poojas and garden parties.'], ['Community celebrations', 'Flexible sheltered space for local gatherings, fundraisers and community occasions.'], ['Corporate events', 'Practical event equipment and marquee hire for teams, clients and company occasions.']]
+type Page = 'home' | 'sizes' | 'questions' | 'gallery' | 'privacy' | 'terms'
+type CallbackDetails = { name: string, phone: string, date: string, eventType: string, guests: string, location: string, postcode: string, vision: string }
 const eventImages: Record<string, { src: string, alt: string }> = {
   'Birthday parties': { src: '/events/birthday-event.webp', alt: 'Marquee prepared for a birthday party' },
   Weddings: { src: '/events/wedding-event.webp', alt: 'Wedding celebration inside a marquee' },
@@ -20,8 +18,16 @@ const eventImages: Record<string, { src: string, alt: string }> = {
   'Community celebrations': { src: '/events/community-event.webp', alt: 'Community celebration event setup' },
   'Corporate events': { src: '/events/corporate-event.webp', alt: 'Corporate event arranged in a marquee' },
 }
+const serviceCards = [
+  ['Marquee hire', 'Tailored marquee layouts for a celebration that feels comfortably yours.', '/services/marquee-hire.webp', '/events/wedding-event.webp'],
+  ['Furniture hire', 'Stylish tables, chairs and practical finishing touches for your guests.', '/services/furniture-hire.webp', '/events/family-celebrations.webp'],
+  ['Décor coordination', 'A considered look that brings the details of your celebration together.', '/services/decor-coordination.webp', '/events/birthday-event.webp'],
+  ['Lighting design', 'Warm lighting choices to shape the mood from arrival through evening.', '/services/lighting-design.webp', '/events/community-event.webp'],
+  ['Event coordination', 'Calm planning, delivery, set-up and takedown around your plans.', '/services/event-coordination.webp', '/events/corporate-event.webp'],
+  ['Catering support', 'Chafing dishes and event equipment to help hospitality run smoothly.', '/services/catering-support.webp', '/main.webp'],
+]
 const reviewCards = [['We had a great experience with the marquee and event hire service.', 'Wedding client'], ['Great service, fast and efficient and very good communication.', 'Corporate event'], ['They were very professional and understood how to work with the space we had.', 'Private event']]
-const statValues = [10, 500, 100, 40]
+const statValues = [200, 5, 100, 40]
 
 function Logo({ goHome }: { goHome: () => void }) {
   return <button className="brand" type="button" onClick={goHome} aria-label="Go to Silver Lining home"><img src="/silver-lining-logo-cropped.jpg" alt="Silver Lining Marquee and Events logo" /></button>
@@ -31,8 +37,8 @@ function BrandText() {
 }
 function Back({ goHome }: { goHome: () => void }) { return <button className="back-button" type="button" onClick={goHome}>Back to home</button> }
 function Stats() {
-  const suffixes = ['+', '+', '%', '+']
-  const labels = ['years of experience', 'events supported', 'client satisfaction', 'miles of coverage']
+  const suffixes = ['+', '★', '%', '+']
+  const labels = ['events completed', 'customer rating', 'client satisfaction', 'miles of coverage']
   const section = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false), [numbers, setNumbers] = useState([0, 0, 0, 0])
   useEffect(() => { const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setStarted(true); observer.disconnect() } }, { threshold: .3 }); if (section.current) observer.observe(section.current); return () => observer.disconnect() }, [])
@@ -72,6 +78,9 @@ function ReviewForm() {
   }
   return <form className="review-form" onSubmit={sendReview}><h3>Leave a review</h3><p>Tell us about your experience. It is sent directly to the Silver Lining team.</p><label>Your name<input name="name" minLength={2} maxLength={80} required /></label><label>Event type<input name="eventType" maxLength={80} required /></label><label>Your review<textarea name="review" minLength={10} maxLength={1000} rows={4} required /></label><button className="button" type="submit">Send your review</button><p role="status">{message}</p></form>
 }
+function LocationCard() {
+  return <aside className="location-card"><p className="eyebrow">Visit or collect</p><h3>Find Silver Lining</h3><p>46 Bedgrove, Aylesbury, HP21 7BD, United Kingdom</p><p><strong>Working hours:</strong><br />09:00–21:00 daily<br />Sundays by appointment</p><a className="quiet-link" href="https://www.google.com/maps/search/?api=1&query=46+Bedgrove%2C+Aylesbury%2C+HP21+7BD" target="_blank" rel="noreferrer">Open in Maps</a><div className="map-embed"><iframe title="Map showing 46 Bedgrove, Aylesbury" src="https://www.google.com/maps?q=46+Bedgrove,+Aylesbury,+HP21+7BD,+United+Kingdom&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></aside>
+}
 function CallbackForm() {
   const cooldownKey = 'silver-lining-callback-requested-at'
   const [details, setDetails] = useState<CallbackDetails | null>(null)
@@ -88,7 +97,7 @@ function CallbackForm() {
     event.preventDefault()
     if (checkCooldown()) return
     const form = new FormData(event.currentTarget)
-    setDetails({ name: String(form.get('name') ?? ''), phone: String(form.get('phone') ?? ''), date: String(form.get('date') ?? ''), eventType: String(form.get('eventType') ?? ''), guests: String(form.get('guests') ?? '') })
+    setDetails({ name: String(form.get('name') ?? ''), phone: String(form.get('phone') ?? ''), date: String(form.get('date') ?? ''), eventType: String(form.get('eventType') ?? ''), guests: String(form.get('guests') ?? ''), location: String(form.get('location') ?? ''), postcode: String(form.get('postcode') ?? ''), vision: String(form.get('vision') ?? '') })
     setMessage('')
   }
   async function confirmRequest() {
@@ -102,41 +111,28 @@ function CallbackForm() {
       setMessage('Thank you, your callback has been registered.')
     } catch { setMessage('We could not register your callback request right now. Please try again later or contact the team directly.') } finally { setSending(false) }
   }
-  if (details) return <section id="callback" className="section shell callback"><div className="section-title"><p className="eyebrow">Confirm callback request</p><h2>Please check your details</h2><p>Confirm only when the information below is correct.</p></div><div className="callback-summary"><dl><div><dt>Name</dt><dd>{details.name}</dd></div><div><dt>Phone</dt><dd>{details.phone}</dd></div><div><dt>Event date</dt><dd>{details.date}</dd></div><div><dt>Event type</dt><dd>{details.eventType}</dd></div><div><dt>Guests</dt><dd>{details.guests}</dd></div></dl><div className="summary-actions"><button className="button glow-button" type="button" onClick={confirmRequest} disabled={sending}>{sending ? 'Registering…' : 'Confirm callback request'}</button><button className="quiet-link dark" type="button" onClick={() => setDetails(null)}>Go back and edit</button></div><p role="status">{message}</p></div></section>
-  return <section id="callback" className="section shell callback"><div className="section-title"><p className="eyebrow">Request a callback</p><h2>Tell us about your event</h2><p>Share a few details and the team will get in touch to discuss your marquee hire.</p></div><div><form className="callback-form" onSubmit={reviewRequest}><label>Name<input name="name" required minLength={2} /></label><label>Phone number<input name="phone" type="tel" required /></label><label>Event date<input name="date" type="date" required /></label><label>Event type<select name="eventType" required defaultValue=""><option value="" disabled>Select an event type</option><option>Wedding</option><option>Family celebration</option><option>Corporate event</option><option>Community event</option><option>Other</option></select></label><label className="wide">How many guests?<input name="guests" type="number" min="1" required /></label><label className="wide consent"><input type="checkbox" required />I agree to be contacted about this enquiry.</label><button className="button glow-button wide">Review callback request</button></form><p className="callback-message" role="status">{message}</p></div></section>
+  if (details) return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Confirm callback request</p><h2>Please check your details</h2><p>Confirm only when the information below is correct.</p></div><div className="callback-contact-grid"><div className="callback-summary"><dl><div><dt>Name</dt><dd>{details.name}</dd></div><div><dt>Phone</dt><dd>{details.phone}</dd></div><div><dt>Event date</dt><dd>{details.date}</dd></div><div><dt>Event type</dt><dd>{details.eventType}</dd></div><div><dt>Guests</dt><dd>{details.guests}</dd></div><div><dt>Location</dt><dd>{details.location}, {details.postcode}</dd></div><div className="wide"><dt>Your event vision</dt><dd>{details.vision}</dd></div></dl><div className="summary-actions"><button className="button glow-button" type="button" onClick={confirmRequest} disabled={sending}>{sending ? 'Registering…' : 'Confirm callback request'}</button><button className="quiet-link dark" type="button" onClick={() => setDetails(null)}>Go back and edit</button></div><p role="status">{message}</p></div><LocationCard /></div></div></section>
+  return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Request a callback</p><h2>Tell us about your event</h2><p>Venue, the look you’re dreaming of, and the details that will make it feel like yours.</p></div><div className="callback-contact-grid"><div><form className="callback-form" onSubmit={reviewRequest}><label>Name<input name="name" required minLength={2} /></label><label>Phone number<input name="phone" type="tel" required /></label><label>Event date<input name="date" type="date" required /></label><label>Event type<select name="eventType" required defaultValue=""><option value="" disabled>Select an event type</option><option>Wedding</option><option>Family celebration</option><option>Corporate event</option><option>Community event</option><option>Other</option></select></label><label>Venue or location<input name="location" required minLength={2} /></label><label>Postcode<input name="postcode" required minLength={3} /></label><label className="wide">How many guests?<input name="guests" type="number" min="1" required /></label><label className="wide">Tell us about your event <span>Venue, the look you’re dreaming of, or anything important to your plans.</span><textarea name="vision" rows={4} maxLength={1000} required /></label><label className="wide consent"><input type="checkbox" required />I agree to be contacted about this enquiry.</label><button className="button glow-button wide">Review callback request</button></form><p className="callback-message" role="status">{message}</p></div><LocationCard /></div></div></section>
 }
-function LumiChat({ close, goHome, goTo }: { close: () => void, goHome: () => void, goTo: (page: Page) => void }) {
-  const [messages, setMessages] = useState<ChatMessage[]>([{ role: 'assistant', text: 'Hi, I’m Lumi. Ask me about marquee hire, events, coverage, or the business.' }])
-  const [question, setQuestion] = useState('')
-  const [sending, setSending] = useState(false)
-  async function sendQuestion(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const text = question.trim()
-    if (!text || sending) return
-    setQuestion('')
-    setMessages((items) => [...items, { role: 'user', text }])
-    setSending(true)
-    try {
-      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) })
-      const body = await response.json() as { answer?: string, sources?: { title: string, url: string }[] }
-      if (!response.ok || !body.answer) throw new Error('Chat is unavailable')
-      setMessages((items) => [...items, { role: 'assistant', text: body.answer ?? '', sources: body.sources }])
-    } catch { setMessages((items) => [...items, { role: 'assistant', text: 'I can help with marquee sizes, events, coverage and callbacks. For anything else, please contact the Silver Lining team directly.' }]) } finally { setSending(false) }
-  }
-  return <aside className="lumi-panel" aria-label="Lumi AI assistant"><button onClick={close} aria-label="Close Lumi">×</button><p><strong>Lumi</strong><br />Answers are based on the website and, when needed, current Google Search sources.</p><div className="chat-messages" aria-live="polite">{messages.map((message, index) => <div className={'chat-message ' + message.role} key={index}><p>{message.text}</p>{message.sources?.length ? <p className="chat-sources">Sources: {message.sources.map((source, sourceIndex) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{sourceIndex ? ', ' : ''}{source.title}</a>)}</p> : null}</div>)}{sending && <div className="chat-message assistant"><p>Thinking…</p></div>}</div><form className="chat-form" onSubmit={sendQuestion}><label className="sr-only" htmlFor="lumi-question">Ask Lumi a question</label><input id="lumi-question" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={600} placeholder="Ask a question…" required /><button type="submit" disabled={sending}>Send</button></form><div className="lumi-actions"><button onClick={() => { close(); goTo('sizes') }}>Marquee sizes</button><button onClick={() => { close(); goHome(); window.setTimeout(() => document.getElementById('callback')?.scrollIntoView({ behavior: 'smooth' }), 0) }}>Request a callback</button></div></aside>
+function LumiGuide({ close, goHome, goTo }: { close: () => void, goHome: () => void, goTo: (page: Page) => void }) {
+  return <aside className="lumi-panel lumi-guide" aria-label="Lumi assistant"><button onClick={close} aria-label="Close Lumi">×</button><p><strong>Lumi</strong><br />I’ll point you to the right place.</p><button onClick={() => { close(); goTo('questions') }}>Browse common questions</button><button onClick={() => { close(); goTo('sizes') }}>Explore marquee sizes</button><button onClick={() => { close(); goTo('gallery') }}>View recent events</button><button onClick={() => { close(); goHome(); window.setTimeout(() => document.getElementById('callback')?.scrollIntoView({ behavior: 'smooth' }), 0) }}>Request a callback</button></aside>
 }
 function Home({ goTo }: { goTo: (page: Page) => void }) {
-  return <><section className="hero"><div className="shell hero-grid"><div><p className="eyebrow">Aylesbury marquee & event hire</p><h1>Room for every reason to gather.</h1><p className="lead">Marquees, furniture, flooring and event equipment for celebrations across Aylesbury and up to 40 miles beyond.</p><div className="actions"><a className="button glow-button" href="#callback">Request a callback</a><button className="quiet-link" onClick={() => goTo('sizes')}>Explore marquee sizes</button></div></div><div className="hero-art hero-image"><img src="/main.webp" alt="White marquee prepared for an outdoor event" width="1100" height="1100" /></div></div></section>
-    <section className="section shell"><div className="section-title"><p className="eyebrow">Events we cover</p><h2>Everything you need, made straightforward</h2><p>From a garden celebration to a large community occasion, we help create a comfortable space around your plans.</p></div><CardCarousel cards={eventCards} type="event" /></section>
+  return <main className="home-page"><section className="hero hero-wedding"><div className="shell hero-grid"><div><p className="eyebrow">Aylesbury marquee & event hire</p><h1>Room for every reason to gather.</h1><p className="lead">Marquees, furniture, flooring and event equipment for celebrations across Aylesbury and up to 40 miles beyond.</p><div className="actions"><a className="button glow-button" href="#callback">Request a callback</a><button className="quiet-link" onClick={() => goTo('gallery')}>See recent events</button></div></div></div></section>
+    <section className="section shell services-section"><div className="section-title"><p className="eyebrow">What we do</p><h2>Beautifully practical support for your event</h2><p>From the marquee itself to the last finishing detail, choose the help that makes your plans feel easy.</p></div><div className="services-grid">{serviceCards.map(([title, copy, image, fallback], index) => <article className={'service-bubble bubble-' + (index + 1)} key={title}><img src={image} onError={(event) => { event.currentTarget.src = fallback }} alt="" /><div><h3>{title}</h3><p>{copy}</p></div></article>)}</div></section>
+    <section className="section gallery-teaser"><div className="shell gallery-teaser-inner"><div><p className="eyebrow">Recently conducted events</p><h2>See celebrations taking shape</h2><p>Take a look through a selection of marquee settings, family occasions and thoughtful finishing details.</p><button className="button glow-button" onClick={() => goTo('gallery')}>Visit the gallery</button></div><div className="gallery-teaser-images"><img src="/events/family-celebrations.webp" alt="Family celebration inside a marquee" /><img src="/events/wedding-event.webp" alt="Wedding marquee setting" /></div></div></section>
     <section className="section cream-panel"><div className="shell why-grid"><div className="section-title"><p className="eyebrow">Why choose us</p><h2>Careful planning. Friendly, practical service.</h2><p>We provide premium marquee hire tailored to your guest count and available space, with delivery, set-up and takedown included in the plan.</p></div><Stats /></div></section>
     <section className="section shell review-section"><div className="section-title"><p className="eyebrow">Kind words from our clients</p><h2>Five-star feedback, shared with thanks</h2><p className="rating-line"><span>★★★★★</span> 5.0 customer rating</p></div><CardCarousel cards={reviewCards} type="review" /></section>
     <section className="section cream-panel"><div className="shell"><ReviewForm /></div></section>
-    <section className="section map-section"><div className="shell map-layout"><div className="section-title"><p className="eyebrow">Find us</p><h2>Based in Aylesbury</h2><p>46 Bedgrove, Aylesbury, HP21 7BD, United Kingdom.</p></div><div className="map-embed"><iframe title="Map showing 46 Bedgrove, Aylesbury" src="https://www.google.com/maps?q=46+Bedgrove,+Aylesbury,+HP21+7BD,+United+Kingdom&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></div></section>
-    <CallbackForm /></>
+    <CallbackForm /></main>
 }
 function SizesPage({ goHome }: { goHome: () => void }) {
   const options = [['Small gathering', 'An intimate setup for close family and friends.', 'We’ll discuss guest numbers, furniture and space.'], ['Celebration space', 'For weddings, birthdays and larger garden occasions.', 'We’ll plan seating, flooring and the flow of your event.'], ['Large event', 'For corporate or community occasions with more room to plan.', 'We’ll discuss access, equipment and your complete event layout.']]
   return <main className="detail-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Marquee sizes</p><h1>Find a marquee that feels right for your guests.</h1><p>Every marquee plan is tailored to your venue, guest count and occasion. This page gives you a comfortable starting point; the team confirms every layout with you.</p></div><div className="size-stack">{options.map(([title, copy, detail]) => <article key={title}><h2>{title}</h2><p>{copy}</p><span>{detail}</span></article>)}</div><a className="button glow-button" href="#callback" onClick={goHome}>Request a callback</a></div></main>
+}
+function GalleryPage({ goHome }: { goHome: () => void }) {
+  const images = Object.entries(eventImages)
+  return <main className="detail-page gallery-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Recently conducted events</p><h1>Celebrations, carefully brought together.</h1><p>A small glimpse of the types of event spaces and occasions Silver Lining helps create.</p></div><div className="gallery-grid">{images.map(([title, image], index) => <figure className={'gallery-item gallery-item-' + (index + 1)} key={title}><img src={image.src} alt={image.alt} /><figcaption>{title}</figcaption></figure>)}</div></div></main>
 }
 function QuestionsPage({ goHome, goTo }: { goHome: () => void, goTo: (page: Page) => void }) {
   const questions = [['How do I choose a marquee size?', 'Guest numbers, the type of event and your available space all help determine the right setup.'], ['Can I check a date?', 'Yes. Send a callback request with your preferred date. The team confirms availability after discussing your event.'], ['What can I hire besides a marquee?', 'We also provide tables and chairs, carpeting and flooring, chafing dishes, delivery, set-up and takedown.'], ['How far do you travel?', 'We cover Aylesbury and surrounding areas, up to 40 miles away.']]
@@ -156,11 +152,11 @@ function App() {
   const goTo = (next: Page) => { setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   return <>
     {splash && <div className="splash" aria-hidden="true"><div className="splash-brand"><img src="/silver-lining-logo-cropped.jpg" alt="" /><BrandText /></div></div>}
-    <header className="site-header"><div className="shell nav"><div className="brand-lockup"><Logo goHome={goHome} /><BrandText /></div><nav className="desktop-nav"><button onClick={goHome}>Home</button><button onClick={() => goTo('sizes')}>Marquee sizes</button><button onClick={() => goTo('questions')}>Ask a question</button><a className="button mini glow-button" href="#callback" onClick={goHome}>Request a callback</a></nav><button className="menu-button" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button></div>{menuOpen && <nav className="mobile-nav"><button onClick={goHome}>Home</button><button onClick={() => goTo('sizes')}>Marquee sizes</button><button onClick={() => goTo('questions')}>Ask a question</button><a href="#callback" onClick={goHome}>Request a callback</a></nav>}</header>
-    {page === 'home' ? <Home goTo={goTo} /> : page === 'sizes' ? <SizesPage goHome={goHome} /> : page === 'questions' ? <QuestionsPage goHome={goHome} goTo={goTo} /> : <LegalPage type={page} goHome={goHome} />}
+    <header className="site-header"><div className="shell nav"><div className="brand-lockup"><Logo goHome={goHome} /><BrandText /></div><nav className="desktop-nav"><button onClick={goHome}>Home</button><button onClick={() => goTo('sizes')}>Marquee sizes</button><button onClick={() => goTo('gallery')}>Gallery</button><a className="button mini glow-button" href="#callback" onClick={goHome}>Request a callback</a></nav><button className="menu-button" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button></div>{menuOpen && <nav className="mobile-nav"><button onClick={goHome}>Home</button><button onClick={() => goTo('sizes')}>Marquee sizes</button><button onClick={() => goTo('gallery')}>Gallery</button><a href="#callback" onClick={goHome}>Request a callback</a></nav>}</header>
+    {page === 'home' ? <Home goTo={goTo} /> : page === 'sizes' ? <SizesPage goHome={goHome} /> : page === 'questions' ? <QuestionsPage goHome={goHome} goTo={goTo} /> : page === 'gallery' ? <GalleryPage goHome={goHome} /> : <LegalPage type={page} goHome={goHome} />}
     <footer><div className="shell"><Logo goHome={goHome} /><p>Silver Lining Marquee &amp; Event Hire Ltd</p><p>46 Bedgrove, Aylesbury, HP21 7BD</p><div className="legal-links"><button onClick={() => goTo('privacy')}>Privacy policy</button><button onClick={() => goTo('terms')}>Terms and conditions</button></div></div></footer>
     <button className="lumi" onClick={() => setChatOpen(!chatOpen)} aria-expanded={chatOpen}><span>✦</span><b>Ask Lumi</b></button>
-    {chatOpen && <LumiChat close={() => setChatOpen(false)} goHome={goHome} goTo={goTo} />}
+    {chatOpen && <LumiGuide close={() => setChatOpen(false)} goHome={goHome} goTo={goTo} />}
   </>
 }
 export default App
