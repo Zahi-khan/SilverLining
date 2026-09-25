@@ -4,6 +4,14 @@
   animation: pageFade .7s ease both;
 }
 
+body {
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(rgba(127, 105, 70, .07) .6px, transparent .75px),
+    linear-gradient(125deg, rgba(188, 160, 108, .035) 1px, transparent 1px);
+  background-size: 8px 8px, 26px 26px;
+}
+
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -67,7 +75,15 @@
 .service-bubble p { margin: 0; font-size: .9rem; line-height: 1.45; }
 .bubble-1, .bubble-2, .bubble-3, .bubble-4, .bubble-5, .bubble-6 { grid-column: auto; margin: 0; min-height: 290px; }
 
-.gallery-teaser { background: var(--grey); color: var(--ivory); }
+.gallery-teaser {
+  background-color: var(--grey);
+  background-image:
+    linear-gradient(35deg, rgba(255, 253, 248, .035) 1px, transparent 1px),
+    linear-gradient(-35deg, rgba(255, 253, 248, .025) 1px, transparent 1px),
+    radial-gradient(rgba(243, 215, 140, .09) .65px, transparent .8px);
+  background-size: 34px 34px, 34px 34px, 9px 9px;
+  color: var(--ivory);
+}
 .gallery-teaser .eyebrow { color: #f3d78c; }
 .gallery-teaser-inner { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 70px; }
 .gallery-teaser-inner h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.16; }
