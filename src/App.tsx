@@ -27,6 +27,14 @@ const serviceCards = [
   ['Catering support', 'Chafing dishes and event equipment to help hospitality run smoothly.', '/services/catering-support.webp', '/main.webp'],
 ]
 const reviewCards = [['We had a great experience with the marquee and event hire service.', 'Wedding client'], ['Great service, fast and efficient and very good communication.', 'Corporate event'], ['They were very professional and understood how to work with the space we had.', 'Private event']]
+const galleryItems = [
+  ['Wedding marquee', 'A considered setting for ceremony, dining and celebration.', '/gallery/wedding-marquee.webp'],
+  ['Birthday celebration', 'A bright, adaptable space for a special birthday gathering.', '/gallery/birthday-celebration.webp'],
+  ['Family celebration', 'Comfortable tables and finishing details for time together.', '/gallery/family-celebration.webp'],
+  ['Community celebration', 'Flexible event space for local occasions and shared moments.', '/gallery/community-celebration.webp'],
+  ['Corporate event', 'Practical marquee and event support for teams and clients.', '/gallery/corporate-event.webp'],
+  ['Marquee setup', 'A clean, welcoming marquee ready for your plans.', '/gallery/marquee-setup.webp'],
+]
 const statValues = [200, 5, 100, 40]
 
 function Logo({ goHome }: { goHome: () => void }) {
@@ -131,8 +139,7 @@ function SizesPage({ goHome }: { goHome: () => void }) {
   return <main className="detail-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Marquee sizes</p><h1>Find a marquee that feels right for your guests.</h1><p>Every marquee plan is tailored to your venue, guest count and occasion. This page gives you a comfortable starting point; the team confirms every layout with you.</p></div><div className="size-stack">{options.map(([title, copy, detail]) => <article key={title}><h2>{title}</h2><p>{copy}</p><span>{detail}</span></article>)}</div><a className="button glow-button" href="#callback" onClick={goHome}>Request a callback</a></div></main>
 }
 function GalleryPage({ goHome }: { goHome: () => void }) {
-  const images = Object.entries(eventImages)
-  return <main className="detail-page gallery-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Recently conducted events</p><h1>Celebrations, carefully brought together.</h1><p>A small glimpse of the types of event spaces and occasions Silver Lining helps create.</p></div><div className="gallery-grid">{images.map(([title, image], index) => <figure className={'gallery-item gallery-item-' + (index + 1)} key={title}><img src={image.src} alt={image.alt} /><figcaption>{title}</figcaption></figure>)}</div></div></main>
+  return <main className="detail-page gallery-page"><div className="shell"><Back goHome={goHome} /><div className="page-intro"><p className="eyebrow">Recently conducted events</p><h1>Celebrations, carefully brought together.</h1><p>A small glimpse of the types of event spaces and occasions Silver Lining helps create.</p></div><div className="gallery-grid">{galleryItems.map(([title, subtitle, src], index) => <figure className={'gallery-item gallery-item-' + (index + 1)} key={title}><img src={src} alt={title} /><figcaption><strong>{title}</strong><span>{subtitle}</span></figcaption></figure>)}</div></div></main>
 }
 function QuestionsPage({ goHome, goTo }: { goHome: () => void, goTo: (page: Page) => void }) {
   const questions = [['How do I choose a marquee size?', 'Guest numbers, the type of event and your available space all help determine the right setup.'], ['Can I check a date?', 'Yes. Send a callback request with your preferred date. The team confirms availability after discussing your event.'], ['What can I hire besides a marquee?', 'We also provide tables and chairs, carpeting and flooring, chafing dishes, delivery, set-up and takedown.'], ['How far do you travel?', 'We cover Aylesbury and surrounding areas, up to 40 miles away.']]
