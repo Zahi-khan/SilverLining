@@ -147,7 +147,7 @@ function App() {
   const [chatOpen, setChatOpen] = useState(false)
   const [splash, setSplash] = useState(true)
   const [scrolled, setScrolled] = useState(false)
-  useEffect(() => { const timer = window.setTimeout(() => setSplash(false), window.innerWidth > 800 ? 1500 : 750); return () => window.clearTimeout(timer) }, [])
+  useEffect(() => { const timer = window.setTimeout(() => setSplash(false), 2000); return () => window.clearTimeout(timer) }, [])
   useEffect(() => { const updateHeader = () => setScrolled(window.scrollY > 24); updateHeader(); window.addEventListener('scroll', updateHeader, { passive: true }); return () => window.removeEventListener('scroll', updateHeader) }, [])
   const goHome = () => { setPage('home'); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   const goTo = (next: Page) => { setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
