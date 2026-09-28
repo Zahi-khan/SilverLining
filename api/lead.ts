@@ -1,7 +1,9 @@
-import { isIP } from 'node:net'
-import { siteConfig } from '../src/config/site.config'
-
 type Lead = { name?: unknown; email?: unknown; phone?: unknown; date?: unknown; guests?: unknown; location?: unknown; vision?: unknown }
+
+// Keep this handler self-contained: Vercel compiles API functions separately
+// from the Vite app's TypeScript project references.
+const contactEmail = 'lydiarodrigues85@gmail.com'
+const env = (globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
 
 const clean = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const encode = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)
@@ -19,6 +21,7 @@ async function handleLead(request: Request) {
   } catch {
     return new Response('Invalid JSON', { status: 400 })
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return new Response('Invalid callback request', { status: 400 })
   const name = clean(body.name, 80)
   const email = clean(body.email, 254)
   const phone = clean(body.phone, 40)
@@ -27,20 +30,21 @@ async function handleLead(request: Request) {
   const location = clean(body.location, 160)
   const vision = clean(body.vision, 1000)
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,6}$/.test(guests) || location.length < 2) return new Response('Invalid callback request', { status: 400 })
-  const apiKey = process.env.RESEND_API_KEY
-  const recipient = siteConfig.contactEmail
-  const from = process.env.LEAD_FROM_EMAIL
+  const apiKey = env.RESEND_API_KEY
+  const recipient = contactEmail
+  const from = env.LEAD_FROM_EMAIL
   if (!apiKey || !from) return new Response('Callback delivery is not configured', { status: 503 })
   const visionHtml = vision ? `<p><strong>Event notes:</strong><br>${encode(vision).replace(/\n/g, '<br>')}</p>` : ''
   const requestSummary = `<p><strong>Name:</strong> ${encode(name)}</p><p><strong>Email:</strong> ${encode(email)}</p><p><strong>Phone:</strong> ${encode(phone)}</p><p><strong>Event date:</strong> ${encode(date)}</p><p><strong>Guests:</strong> ${encode(guests)}</p><p><strong>Venue or location:</strong> ${encode(location)}</p>${visionHtml}`
   // The mail provider fetches attachment URLs, so never derive one from the request Host header.
-  const publicSiteUrl = process.env.PUBLIC_SITE_URL
+  const publicSiteUrl = env.PUBLIC_SITE_URL
   let posterUrl: string | undefined
   if (publicSiteUrl) {
     try {
       const site = new URL(publicSiteUrl)
       const hostname = site.hostname.toLowerCase()
-      if (site.protocol === 'https:' && !site.username && !site.password && !site.port && hostname.includes('.') && isIP(hostname) === 0 && !/\.(local|internal|localhost|test|example)$/.test(hostname) && hostname !== 'localhost') {
+      const isIpLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':')
+      if (site.protocol === 'https:' && !site.username && !site.password && !site.port && hostname.includes('.') && !isIpLiteral && !/\.(local|internal|localhost|test|example)$/.test(hostname) && hostname !== 'localhost') {
         posterUrl = new URL('/silver-lining-event-packages.pdf', site.origin).toString()
       }
     } catch {
