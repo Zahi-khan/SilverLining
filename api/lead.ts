@@ -5,7 +5,7 @@ type Lead = { name?: unknown; email?: unknown; phone?: unknown; date?: unknown; 
 const clean = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const encode = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)
 
-export default async function handler(request: Request) {
+async function handleLead(request: Request) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 })
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return new Response('Expected JSON', { status: 415 })
   const contentLength = Number(request.headers.get('content-length') ?? 0)
@@ -54,3 +54,5 @@ export default async function handler(request: Request) {
   if (!businessResult.ok || !customerResult.ok) return new Response('Callback delivery failed', { status: 502 })
   return Response.json({ ok: true })
 }
+
+export default { fetch: handleLead }
