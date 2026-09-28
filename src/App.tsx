@@ -77,7 +77,7 @@ function Logo({ goHome }: { goHome: () => void }) {
   return <button className="brand" type="button" onClick={goHome} aria-label="Go to Silver Lining home"><img src="/silver-lining-logo-cropped.jpg" alt="Silver Lining Marquee and Events logo" /></button>
 }
 function BrandText() {
-  return <span className="brand-text"><strong>Silver Lining</strong><small>Marquees and Events LTD</small></span>
+  return <span className="brand-text"><strong>Silver Lining</strong><small>Marquee and Event LTD</small></span>
 }
 function Back({ goHome }: { goHome: () => void }) { return <button className="back-button" type="button" onClick={goHome}>Back to home</button> }
 function PackageCard({ pack, index, isOpen, onToggle, onClose }: { pack: typeof packageCards[number], index: number, isOpen: boolean, onToggle: (index: number) => void, onClose: (index: number) => void }) {
