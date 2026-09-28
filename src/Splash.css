@@ -1,9 +1,47 @@
 .splash-brand {
-  animation-duration: 2s;
+  animation-duration: .75s;
+  animation-delay: 1.5s;
 }
 
 @media (max-width: 800px) {
   .splash-brand {
-    animation-duration: 2s;
+    animation-duration: .75s;
+    animation-delay: 1.5s;
   }
+}
+
+/* Keep the splash logo centered, then carry it toward the header as the home fades in. */
+.splash-brand {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+  animation-duration: 1.4s;
+  animation-delay: 1.25s;
+  transform-origin: center center;
+}
+
+.splash { animation-duration: 1.4s; }
+.home-intro { animation-duration: 1.4s; animation-delay: 1.25s; }
+
+@keyframes splash-to-header {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50vw + 168px), calc(-50vh + 42px)) scale(.3); }
+}
+
+@media (max-width: 800px) {
+  .splash-brand {
+    animation-name: splash-to-header-mobile;
+    animation-duration: 1.4s;
+    animation-delay: 1.25s;
+  }
+
+  @keyframes splash-to-header-mobile {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50vw + 136px), calc(-50vh + 42px)) scale(.3); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-brand { animation: none; }
 }

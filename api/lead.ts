@@ -1,25 +1,56 @@
-type Lead = { name?: unknown; phone?: unknown; date?: unknown; eventType?: unknown; guests?: unknown; location?: unknown; postcode?: unknown; vision?: unknown }
+import { isIP } from 'node:net'
+
+type Lead = { name?: unknown; email?: unknown; phone?: unknown; date?: unknown; guests?: unknown; location?: unknown; vision?: unknown }
 
 const clean = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const encode = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)
 
 export default async function handler(request: Request) {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 })
-  const body = await request.json() as Lead
+  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return new Response('Expected JSON', { status: 415 })
+  const contentLength = Number(request.headers.get('content-length') ?? 0)
+  if (contentLength > 12_000) return new Response('Request too large', { status: 413 })
+  let body: Lead
+  try {
+    const rawBody = await request.text()
+    if (new TextEncoder().encode(rawBody).byteLength > 12_000) return new Response('Request too large', { status: 413 })
+    body = JSON.parse(rawBody) as Lead
+  } catch {
+    return new Response('Invalid JSON', { status: 400 })
+  }
   const name = clean(body.name, 80)
+  const email = clean(body.email, 254)
   const phone = clean(body.phone, 40)
   const date = clean(body.date, 20)
-  const eventType = clean(body.eventType, 80)
   const guests = clean(body.guests, 10)
   const location = clean(body.location, 160)
-  const postcode = clean(body.postcode, 16)
   const vision = clean(body.vision, 1000)
-  if (name.length < 2 || phone.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || eventType.length < 2 || !/^\d{1,6}$/.test(guests) || location.length < 2 || postcode.length < 3 || vision.length < 2) return new Response('Invalid callback request', { status: 400 })
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,6}$/.test(guests) || location.length < 2) return new Response('Invalid callback request', { status: 400 })
   const apiKey = process.env.RESEND_API_KEY
   const recipient = process.env.LEAD_RECIPIENT_EMAIL
   const from = process.env.LEAD_FROM_EMAIL
   if (!apiKey || !recipient || !from) return new Response('Callback delivery is not configured', { status: 503 })
-  const result = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [recipient], subject: `New callback request from ${name}`, html: `<h1>New callback request</h1><p><strong>Name:</strong> ${encode(name)}</p><p><strong>Phone:</strong> ${encode(phone)}</p><p><strong>Event date:</strong> ${encode(date)}</p><p><strong>Event type:</strong> ${encode(eventType)}</p><p><strong>Guests:</strong> ${encode(guests)}</p><p><strong>Venue or location:</strong> ${encode(location)}</p><p><strong>Postcode:</strong> ${encode(postcode)}</p><p><strong>Event vision:</strong><br>${encode(vision).replace(/\n/g, '<br>')}</p>` }) })
-  if (!result.ok) return new Response('Callback delivery failed', { status: 502 })
+  const visionHtml = vision ? `<p><strong>Event notes:</strong><br>${encode(vision).replace(/\n/g, '<br>')}</p>` : ''
+  const requestSummary = `<p><strong>Name:</strong> ${encode(name)}</p><p><strong>Email:</strong> ${encode(email)}</p><p><strong>Phone:</strong> ${encode(phone)}</p><p><strong>Event date:</strong> ${encode(date)}</p><p><strong>Guests:</strong> ${encode(guests)}</p><p><strong>Venue or location:</strong> ${encode(location)}</p>${visionHtml}`
+  // The mail provider fetches attachment URLs, so never derive one from the request Host header.
+  const publicSiteUrl = process.env.PUBLIC_SITE_URL
+  let posterUrl: string | undefined
+  if (publicSiteUrl) {
+    try {
+      const site = new URL(publicSiteUrl)
+      const hostname = site.hostname.toLowerCase()
+      if (site.protocol === 'https:' && !site.username && !site.password && !site.port && hostname.includes('.') && isIP(hostname) === 0 && !/\.(local|internal|localhost|test|example)$/.test(hostname) && hostname !== 'localhost') {
+        posterUrl = new URL('/silver-lining-event-packages.pdf', site.origin).toString()
+      }
+    } catch {
+      posterUrl = undefined
+    }
+  }
+  const attachment = posterUrl ? { attachments: [{ path: posterUrl, filename: 'silver-lining-event-packages.pdf' }] } : {}
+  const [businessResult, customerResult] = await Promise.all([
+    fetch('https://api.resend.com/emails', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [recipient], reply_to: email, subject: `New callback request from ${name}`, html: `<h1>New callback request</h1>${requestSummary}` }) }),
+    fetch('https://api.resend.com/emails', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [email], subject: 'Your Silver Lining callback request', html: `<h1>Thank you for your callback request</h1><p>Hi ${encode(name)},</p><p>We have received your request and will be in touch soon.${posterUrl ? ' Our event packages poster is attached.' : ''}</p><h2>Your request</h2>${requestSummary}`, ...attachment }) }),
+  ])
+  if (!businessResult.ok || !customerResult.ok) return new Response('Callback delivery failed', { status: 502 })
   return Response.json({ ok: true })
 }

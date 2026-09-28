@@ -1,0 +1,67 @@
+.cookie-consent {
+  position: fixed;
+  z-index: 90;
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  max-width: 980px;
+  margin-inline: auto;
+  padding: 20px 22px;
+  border: 1px solid rgba(255, 250, 240, .28);
+  border-radius: 14px;
+  background: #183b2d;
+  color: #fffaf0;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .3);
+}
+.cookie-consent h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.cookie-consent p { max-width: 58ch; margin: 0; font-size: .88rem; line-height: 1.5; }
+.cookie-consent-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cookie-consent-actions button { min-height: 44px; padding: 9px 12px; border: 1px solid rgba(255, 250, 240, .68); border-radius: 7px; background: transparent; color: #fffaf0; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.cookie-consent-actions button:first-child { border-color: #f0b04b; background: #f0b04b; color: #202820; }
+.cookie-consent-actions button:focus-visible,.form-privacy-note button:focus-visible { outline: 3px solid #f0b04b; outline-offset: 3px; }
+.form-privacy-note { margin: -8px 0 0; font-size: .88rem; }
+.form-privacy-note button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+.ai-labeled { position: relative; }
+.ai-labeled::before {
+  content: 'AI';
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, .27);
+  border-radius: 4px;
+  background: rgba(24, 33, 43, .14);
+  color: rgba(255, 255, 255, .55);
+  font: 600 .62rem/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+.packages-teaser-images.ai-labeled::before { content: ''; }
+.packages-teaser-images.ai-labeled::after {
+  content: 'AI';
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, .27);
+  border-radius: 4px;
+  background: rgba(24, 33, 43, .14);
+  color: rgba(255, 255, 255, .55);
+  font: 600 .62rem/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+.hero-wedding.ai-labeled::before { top: 102px; right: 24px; }
+
+@media (max-width: 760px) {
+  .cookie-consent { grid-template-columns: 1fr; gap: 14px; padding: 17px; }
+  .cookie-consent-actions { display: grid; grid-template-columns: 1fr; }
+  .cookie-consent-actions button { width: 100%; }
+}
