@@ -48,12 +48,23 @@ async function handleLead(request: Request) {
     }
   }
   const attachment = posterUrl ? { attachments: [{ path: posterUrl, filename: 'silver-lining-event-packages.pdf' }] } : {}
-  const [businessResult, customerResult] = await Promise.all([
+  const [businessResult, customerResult] = await Promise.allSettled([
     fetch('https://api.resend.com/emails', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [recipient], reply_to: email, subject: `New callback request from ${name}`, html: `<h1>New callback request</h1>${requestSummary}` }) }),
     fetch('https://api.resend.com/emails', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [email], subject: 'Your Silver Lining callback request', html: `<h1>Thank you for your callback request</h1><p>Hi ${encode(name)},</p><p>We have received your request and will be in touch soon.${posterUrl ? ' Our event packages poster is attached.' : ''}</p><h2>Your request</h2>${requestSummary}`, ...attachment }) }),
   ])
-  if (!businessResult.ok || !customerResult.ok) return new Response('Callback delivery failed', { status: 502 })
-  return Response.json({ ok: true })
+  if (businessResult.status === 'rejected') {
+    console.error('Callback business notification request failed')
+    return Response.json({ error: 'business_email_unavailable' }, { status: 502 })
+  }
+  if (!businessResult.value.ok) {
+    console.error('Callback business notification rejected by email provider', { status: businessResult.value.status })
+    return Response.json({ error: 'business_email_rejected' }, { status: 502 })
+  }
+  const confirmationEmailSent = customerResult.status === 'fulfilled' && customerResult.value.ok
+  if (!confirmationEmailSent) {
+    console.warn('Callback received but customer confirmation email was not accepted', { status: customerResult.status === 'fulfilled' ? customerResult.value.status : 'network_error' })
+  }
+  return Response.json({ ok: true, confirmationEmailSent })
 }
 
 export default { fetch: handleLead }

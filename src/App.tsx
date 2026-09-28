@@ -139,11 +139,21 @@ function CallbackForm({ goTo }: { goTo: (page: Page) => void }) {
     setSending(true)
     try {
       const response = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
-      if (!response.ok) throw new Error('Lead delivery unavailable')
+      if (!response.ok) {
+        setMessage(response.status === 503
+          ? 'Callback email is not configured yet. Please contact us by phone on +44 7448 730543.'
+          : response.status === 502
+            ? 'The callback email service could not accept your request. Please contact us by phone on +44 7448 730543.'
+            : 'We could not register your callback request. Please check your details or contact us by phone on +44 7448 730543.')
+        return
+      }
+      const result = await response.json() as { confirmationEmailSent?: boolean }
       setDetails(null)
       setDraft(emptyCallbackDetails)
-      setMessage('Thank you, your callback has been registered.')
-    } catch { setMessage('We could not register your callback request right now. Please try again later or contact the team directly.') } finally { setSending(false) }
+      setMessage(result.confirmationEmailSent === false
+        ? 'Your callback request has been received. We could not send a confirmation email, but the team has your request.'
+        : 'Thank you, your callback has been registered.')
+    } catch { setMessage('We could not reach the callback service. Please try again later or call +44 7448 730543.') } finally { setSending(false) }
   }
   if (details) return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Confirm callback request</p><h2>Please check your details</h2><p>Confirm only when the information below is correct.</p></div><div className="callback-contact-grid"><div className="callback-summary"><dl><div><dt>Name</dt><dd>{details.name}</dd></div><div><dt>Email</dt><dd>{details.email}</dd></div><div><dt>Phone</dt><dd>{details.phone}</dd></div><div><dt>Event date</dt><dd>{details.date}</dd></div><div><dt>Guests</dt><dd>{details.guests}</dd></div><div><dt>Location</dt><dd>{details.location}</dd></div>{details.vision && <div className="wide"><dt>Your event vision</dt><dd>{details.vision}</dd></div>}</dl><div className="summary-actions"><button className="button glow-button" type="button" onClick={confirmRequest} disabled={sending}>{sending ? 'Registering…' : 'Confirm callback request'}</button><button className="quiet-link dark" type="button" onClick={() => setDetails(null)}>Go back and edit</button></div><p role="status">{message}</p></div><LocationCard /></div></div></section>
   return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Request a callback</p><h2>Tell us about your event</h2><p>Venue, the look you’re dreaming of, and the details that will make it feel like yours.</p></div><div className="callback-contact-grid"><div><form className="callback-form" onSubmit={reviewRequest}><label>Name<input name="name" required minLength={2} defaultValue={draft.name} /></label><label>Email address<input name="email" type="email" required defaultValue={draft.email} /></label><label>Phone number<input name="phone" type="tel" required defaultValue={draft.phone} /></label><label>Event date<input name="date" type="date" required defaultValue={draft.date} /></label><label>Venue or location<input name="location" required minLength={2} defaultValue={draft.location} /></label><label className="wide">How many guests?<input name="guests" type="number" min="1" required defaultValue={draft.guests} /></label><label className="wide">Tell us about your event <span>Optional — share anything important to your plans.</span><textarea name="vision" rows={4} maxLength={1000} defaultValue={draft.vision} /></label><label className="wide consent"><input type="checkbox" required />I agree to be contacted about this enquiry.</label><p className="wide form-privacy-note">Read our <button type="button" onClick={() => goTo('privacy')}>privacy policy</button>.</p><button className="button glow-button wide">Review callback request</button></form><p className="callback-message" role="status">{message}</p></div><LocationCard /></div></div></section>
