@@ -1,4 +1,5 @@
 import { isIP } from 'node:net'
+import { siteConfig } from '../src/config/site.config'
 
 type Lead = { name?: unknown; email?: unknown; phone?: unknown; date?: unknown; guests?: unknown; location?: unknown; vision?: unknown }
 
@@ -27,9 +28,9 @@ async function handleLead(request: Request) {
   const vision = clean(body.vision, 1000)
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,6}$/.test(guests) || location.length < 2) return new Response('Invalid callback request', { status: 400 })
   const apiKey = process.env.RESEND_API_KEY
-  const recipient = process.env.LEAD_RECIPIENT_EMAIL
+  const recipient = siteConfig.contactEmail
   const from = process.env.LEAD_FROM_EMAIL
-  if (!apiKey || !recipient || !from) return new Response('Callback delivery is not configured', { status: 503 })
+  if (!apiKey || !from) return new Response('Callback delivery is not configured', { status: 503 })
   const visionHtml = vision ? `<p><strong>Event notes:</strong><br>${encode(vision).replace(/\n/g, '<br>')}</p>` : ''
   const requestSummary = `<p><strong>Name:</strong> ${encode(name)}</p><p><strong>Email:</strong> ${encode(email)}</p><p><strong>Phone:</strong> ${encode(phone)}</p><p><strong>Event date:</strong> ${encode(date)}</p><p><strong>Guests:</strong> ${encode(guests)}</p><p><strong>Venue or location:</strong> ${encode(location)}</p>${visionHtml}`
   // The mail provider fetches attachment URLs, so never derive one from the request Host header.
