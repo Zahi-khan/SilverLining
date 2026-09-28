@@ -121,27 +121,28 @@ body {
 .bubble-1, .bubble-2, .bubble-3, .bubble-4, .bubble-5, .bubble-6 { grid-column: auto; margin: 0; min-height: 290px; }
 .bubble-7 { grid-column: 1 / -1; width: calc(50% - 10px); justify-self: center; margin: 0; min-height: 290px; }
 
-.packages-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 46px; }
-.package-bubble { min-height: 340px; position: relative; border-radius: 22px; color: #fffdf8; box-shadow: 0 14px 32px rgba(49, 49, 46, .14); perspective: 1000px; cursor: pointer; outline-offset: 4px; }
-.package-bubble:hover { box-shadow: 0 22px 42px rgba(49, 49, 46, .24); }
-.package-card-inner { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.2,.7,.2,1); }
-.package-bubble.is-flipped .package-card-inner { transform: rotateY(180deg); }
-.package-face { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; backface-visibility: hidden; }
-.package-bubble.is-flipped .package-front { visibility: hidden; }
-.package-front { background: #353633; }
-.package-front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 30, 28, .08), rgba(30, 30, 28, .86)); }
-.package-bubble img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.package-front-copy { position: absolute; z-index: 1; inset: auto 28px 27px; }
-.package-bubble h3 { margin: 0 0 8px; font-size: 1.45rem; }
-.package-bubble p { margin: 0; font-size: .9rem; line-height: 1.45; }
-.package-front-copy p { font-weight: 600; letter-spacing: .02em; }
-.package-back { transform: rotateY(180deg); overflow-y: auto; box-sizing: border-box; padding: 24px 27px 42px; background: #777875; color: #fffdf8; }
-.package-back .package-tagline { margin: 0 0 12px; font-weight: 700; }
-.package-back h4 { margin: 16px 0 6px; font-size: .95rem; }
-.package-back ul { margin: 0; padding-left: 19px; font-size: .85rem; line-height: 1.45; }
-.package-back-hint { position: absolute; right: 20px; bottom: 13px; font-size: .72rem; opacity: .8; }
-.package-bubble:focus-visible { outline: 3px solid #ead58d; }
-@media (prefers-reduced-motion: reduce) { .package-card-inner { transition: none; } }
+.packages-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; margin-top: 46px; }
+.package-card { min-width: 0; overflow: hidden; border-radius: 22px; color: #fffdf8; background: #777875; box-shadow: 0 14px 32px rgba(49, 49, 46, .14); transition: transform .25s ease, box-shadow .25s ease; }
+.package-card:hover { transform: translateY(-4px); box-shadow: 0 22px 42px rgba(49, 49, 46, .24); }
+.package-card.is-open { box-shadow: 0 22px 42px rgba(49, 49, 46, .24); }
+.package-image { width: 100%; min-height: 340px; display: block; position: relative; overflow: hidden; border: 0; border-radius: inherit; padding: 0; background-color: #353633; background-size: cover; background-position: center; color: #fffdf8; text-align: left; cursor: pointer; isolation: isolate; }
+.package-image::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(30, 30, 28, .08), rgba(30, 30, 28, .72)); }
+.package-image.ai-labeled::before { z-index: 3; }
+.package-front-copy { position: absolute; z-index: 4; inset: auto 28px 27px; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, .72); }
+.package-image-title { margin-bottom: 2px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.45rem; font-weight: 600; }
+.package-image-prompt { display: inline-block; margin-top: 10px; padding: 7px 11px; border: 1px solid rgba(255, 253, 248, .68); border-radius: 999px; background: rgba(24, 33, 43, .66); color: #fffdf8; font-size: .76rem; font-weight: 700; letter-spacing: .035em; text-shadow: none; }
+.package-image:focus-visible { outline: 3px solid #ead58d; outline-offset: -5px; }
+.package-details { max-height: 0; overflow: hidden; background: #777875; opacity: 0; transition: max-height .35s ease, opacity .25s ease; }
+.package-card.is-open .package-details { max-height: 900px; opacity: 1; }
+.package-details-content { padding: 0 27px; }
+.package-card.is-open .package-details-content { padding-block: 24px 42px; }
+.package-details p { margin: 0 0 12px; font-size: .9rem; line-height: 1.5; }
+.package-details .package-tagline { margin-bottom: 12px; font-weight: 700; }
+.package-details h4 { margin: 16px 0 6px; font-size: .95rem; }
+.package-details ul { margin: 0; padding-left: 19px; font-size: .85rem; line-height: 1.45; }
+.package-return { margin-top: 20px; padding: 8px 12px; border: 1px solid rgba(255, 253, 248, .68); border-radius: 999px; background: rgba(24, 33, 43, .35); color: #fffdf8; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.package-return:focus-visible { outline: 3px solid #ead58d; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .package-card, .package-details { transition: none; } .package-card:hover { transform: none; } }
 .package-5 { grid-column: 1 / -1; width: calc(50% - 10px); justify-self: center; }
 
 .gallery-teaser {
@@ -237,9 +238,10 @@ body {
   }
   .hero-wedding { min-height: 100svh; background-position: 65% center; }
   .services-grid { display: flex; flex-direction: column; gap: 18px; }
-  .packages-grid { display: flex; flex-direction: column; gap: 18px; }
+  .packages-grid { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
   .service-bubble, .bubble-1, .bubble-2, .bubble-3, .bubble-4, .bubble-5, .bubble-6, .bubble-7 { margin: 0; min-height: 265px; width: 100%; }
-  .package-bubble, .package-5 { min-height: 265px; width: 100%; }
+  .package-image { min-height: 265px; width: 100%; }
+  .package-5 { width: 100%; }
   .service-bubble { border-radius: 22px; }
   .gallery-teaser-inner, .packages-teaser-inner, .callback-contact-grid { grid-template-columns: 1fr; gap: 36px; }
   .gallery-teaser-images, .packages-teaser-images { min-height: 290px; }
