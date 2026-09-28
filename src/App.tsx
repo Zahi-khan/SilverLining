@@ -141,10 +141,12 @@ function CallbackForm({ goTo }: { goTo: (page: Page) => void }) {
       const response = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
       if (!response.ok) {
         setMessage(response.status === 503
-          ? 'Callback email is not configured yet. Please contact us by phone on +44 7448 730543.'
+          ? 'Callback email is not configured yet (HTTP 503). Please contact us by phone on +44 7448 730543.'
           : response.status === 502
-            ? 'The callback email service could not accept your request. Please contact us by phone on +44 7448 730543.'
-            : 'We could not register your callback request. Please check your details or contact us by phone on +44 7448 730543.')
+            ? 'The callback email service could not accept your request (HTTP 502). Please contact us by phone on +44 7448 730543.'
+            : response.status === 400
+              ? 'Some callback details were rejected (HTTP 400). Check your email, phone, event date, guest count and venue, then try again.'
+              : `The callback service returned an error (HTTP ${response.status}). Please contact us by phone on +44 7448 730543.`)
         return
       }
       const result = await response.json() as { confirmationEmailSent?: boolean }
