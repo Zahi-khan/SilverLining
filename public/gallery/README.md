@@ -12,7 +12,6 @@ Replace the images in this folder with approved `.webp` photographs using the sa
 | `7.webp` | Recent event 7 | Placeholder caption |
 | `8.webp` | Recent event 8 | Placeholder caption |
 | `9.webp` | Recent event 9 | Placeholder caption |
-| `10.webp` | Recent event 10 | Placeholder caption |
 | `11.webp` | Recent event 11 | Placeholder caption |
 | `12.webp` | Recent event 12 | Placeholder caption |
 | `13.webp` | Recent event 13 | Placeholder caption |

@@ -16,6 +16,9 @@ type CallbackDetails = { name: string, email: string, phone: string, date: strin
 const emptyCallbackDetails: CallbackDetails = { name: '', email: '', phone: '', date: '', guests: '', location: '', vision: '' }
 type CookieChoice = 'accepted' | 'rejected' | 'essential'
 const cookiePreferenceKey = 'silver-lining-cookie-choice-v1'
+const callbackCooldownKey = 'silver-lining-callback-accepted-until-v1'
+const callbackCooldownMs = 6 * 60 * 60 * 1000
+const callbackLimitKey = 'silver-lining-callback-daily-limit-until-v1'
 const termsSections = [
   ['Enquiries and quotations', ['Information submitted through our website is treated as an enquiry and does not automatically constitute a confirmed booking.', 'Any quotation provided by Silver Lining Marquee & Event Hire Ltd will set out the services, equipment and pricing applicable to your proposed event.', 'A booking will only be considered confirmed once the quotation has been accepted and any required deposit or payment has been received.', 'Unless otherwise stated in writing, quotations are valid for 7 days and are subject to availability.']],
   ['Event details', ['Customers are responsible for providing accurate information about their event, including the event date, location, guest numbers, access requirements and any other information reasonably required to plan the hire.', 'Changes to event details may affect the availability, equipment required or price of the services.', 'We will make reasonable efforts to accommodate requested changes, but cannot guarantee that changes can be made after a booking has been confirmed.']],
@@ -68,7 +71,6 @@ const galleryItems = [
   ['Event entrance styling', '/gallery/6.webp'],
   ['Backyard entertainment', '/gallery/7.webp'],
   ['Community celebration', '/gallery/9.webp'],
-  ['Corporate event', '/gallery/10.webp'],
   ['Garden event', '/gallery/13.webp'],
 ]
 const statValues = [200, 5, 100, 40]
@@ -124,6 +126,16 @@ function CallbackForm({ goTo }: { goTo: (page: Page) => void }) {
   const [details, setDetails] = useState<CallbackDetails | null>(null)
   const [draft, setDraft] = useState<CallbackDetails>(emptyCallbackDetails)
   const [message, setMessage] = useState('')
+  const [closedMessage, setClosedMessage] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    const acceptedUntil = Number(window.localStorage.getItem(callbackCooldownKey) ?? 0)
+    if (acceptedUntil > Date.now()) return 'Your callback request has been accepted. The team will get in touch with you soon.'
+    window.localStorage.removeItem(callbackCooldownKey)
+    const limitUntil = Number(window.localStorage.getItem(callbackLimitKey) ?? 0)
+    if (limitUntil > Date.now()) return 'Sorry, we are unable to generate your request at the moment. Kindly call the team directly during working hours. Thank you for understanding.'
+    window.localStorage.removeItem(callbackLimitKey)
+    return ''
+  })
   const [sending, setSending] = useState(false)
   function reviewRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -140,25 +152,36 @@ function CallbackForm({ goTo }: { goTo: (page: Page) => void }) {
     try {
       const response = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
       if (!response.ok) {
-        setMessage(response.status === 503
-          ? 'Callback email is not configured yet (HTTP 503). Please contact us by phone on +44 7448 730543.'
-          : response.status === 502
-            ? 'The callback email service could not accept your request (HTTP 502). Please contact us by phone on +44 7448 730543.'
-            : response.status === 400
-              ? 'Some callback details were rejected (HTTP 400). Check your email, phone, event date, guest count and venue, then try again.'
-              : `The callback service returned an error (HTTP ${response.status}). Please contact us by phone on +44 7448 730543.`)
+        if (response.status === 429) {
+          const nextUtcDay = new Date()
+          nextUtcDay.setUTCHours(24, 0, 0, 0)
+          window.localStorage.setItem(callbackLimitKey, String(nextUtcDay.getTime()))
+          setClosedMessage('Sorry, we are unable to generate your request at the moment. Kindly call the team directly during working hours. Thank you for understanding.')
+          setMessage('')
+        } else if (response.status === 400) {
+          setMessage('Please check your name, phone number, event date, guest count and venue, then try again.')
+        } else {
+          setClosedMessage('Sorry, we are unable to generate your request at the moment. Kindly call the team directly during working hours. Thank you for understanding.')
+          setMessage('')
+        }
         return
       }
       const result = await response.json() as { confirmationEmailSent?: boolean }
       setDetails(null)
       setDraft(emptyCallbackDetails)
-      setMessage(result.confirmationEmailSent === false
-        ? 'Your callback request has been received. We could not send a confirmation email, but the team has your request.'
-        : 'Thank you, your callback has been registered.')
-    } catch { setMessage('We could not reach the callback service. Please try again later or call +44 7448 730543.') } finally { setSending(false) }
+      window.localStorage.setItem(callbackCooldownKey, String(Date.now() + callbackCooldownMs))
+      setClosedMessage(result.confirmationEmailSent === false
+        ? 'Your callback request has been accepted. The team will get in touch with you soon, but we could not send the email copy.'
+        : 'Your callback request has been accepted. The team will get in touch with you soon.')
+      setMessage('')
+    } catch {
+      setClosedMessage('Sorry, we are unable to generate your request at the moment. Kindly call the team directly during working hours. Thank you for understanding.')
+      setMessage('')
+    } finally { setSending(false) }
   }
-  if (details) return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Confirm callback request</p><h2>Please check your details</h2><p>Confirm only when the information below is correct.</p></div><div className="callback-contact-grid"><div className="callback-summary"><dl><div><dt>Name</dt><dd>{details.name}</dd></div><div><dt>Email</dt><dd>{details.email}</dd></div><div><dt>Phone</dt><dd>{details.phone}</dd></div><div><dt>Event date</dt><dd>{details.date}</dd></div><div><dt>Guests</dt><dd>{details.guests}</dd></div><div><dt>Location</dt><dd>{details.location}</dd></div>{details.vision && <div className="wide"><dt>Your event vision</dt><dd>{details.vision}</dd></div>}</dl><div className="summary-actions"><button className="button glow-button" type="button" onClick={confirmRequest} disabled={sending}>{sending ? 'Registering…' : 'Confirm callback request'}</button><button className="quiet-link dark" type="button" onClick={() => setDetails(null)}>Go back and edit</button></div><p role="status">{message}</p></div><LocationCard /></div></div></section>
-  return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Request a callback</p><h2>Tell us about your event</h2><p>Venue, the look you’re dreaming of, and the details that will make it feel like yours.</p></div><div className="callback-contact-grid"><div><form className="callback-form" onSubmit={reviewRequest}><label>Name<input name="name" required minLength={2} defaultValue={draft.name} /></label><label>Email address<input name="email" type="email" required defaultValue={draft.email} /></label><label>Phone number<input name="phone" type="tel" required defaultValue={draft.phone} /></label><label>Event date<input name="date" type="date" required defaultValue={draft.date} /></label><label>Venue or location<input name="location" required minLength={2} defaultValue={draft.location} /></label><label className="wide">How many guests?<input name="guests" type="number" min="1" required defaultValue={draft.guests} /></label><label className="wide">Tell us about your event <span>Optional — share anything important to your plans.</span><textarea name="vision" rows={4} maxLength={1000} defaultValue={draft.vision} /></label><label className="wide consent"><input type="checkbox" required />I agree to be contacted about this enquiry.</label><p className="wide form-privacy-note">Read our <button type="button" onClick={() => goTo('privacy')}>privacy policy</button>.</p><button className="button glow-button wide">Review callback request</button></form><p className="callback-message" role="status">{message}</p></div><LocationCard /></div></div></section>
+  if (closedMessage) return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Request a callback</p><div className="callback-result-box" role="status"><p>{closedMessage}</p>{closedMessage.startsWith('Sorry') && <p><a href="tel:+447448730543">Call +44 7448 730543</a></p>}</div></div></div></section>
+  if (details) return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Confirm callback request</p><h2>Please check your details</h2><p>Confirm only when the information below is correct.</p></div><div className="callback-contact-grid"><div className="callback-summary"><dl><div><dt>Name</dt><dd>{details.name}</dd></div><div><dt>Email</dt><dd>{details.email || 'Not provided'}</dd></div><div><dt>Phone</dt><dd>{details.phone}</dd></div><div><dt>Event date</dt><dd>{details.date}</dd></div><div><dt>Guests</dt><dd>{details.guests}</dd></div><div><dt>Location</dt><dd>{details.location}</dd></div>{details.vision && <div className="wide"><dt>Your event vision</dt><dd>{details.vision}</dd></div>}</dl><div className="summary-actions"><button className="button glow-button" type="button" onClick={confirmRequest} disabled={sending}>{sending ? 'Registering…' : 'Confirm callback request'}</button><button className="quiet-link dark" type="button" onClick={() => setDetails(null)}>Go back and edit</button></div><p role="status">{message}</p></div><LocationCard /></div></div></section>
+  return <section id="callback" className="section callback-contact"><div className="shell"><div className="section-title"><p className="eyebrow">Request a callback</p><h2>Tell us about your event</h2><p>Venue, the look you’re dreaming of, and the details that will make it feel like yours.</p></div><div className="callback-contact-grid"><div><form className="callback-form" onSubmit={reviewRequest}><label>Name<input name="name" required minLength={2} defaultValue={draft.name} /></label><label>Email address <span>Optional — leave blank if you don’t need an email copy.</span><input name="email" type="email" defaultValue={draft.email} /></label><label>Phone number<input name="phone" type="tel" required defaultValue={draft.phone} /></label><label>Event date<input name="date" type="date" required defaultValue={draft.date} /></label><label>Venue or location<input name="location" required minLength={2} defaultValue={draft.location} /></label><label className="wide">How many guests?<input name="guests" type="number" min="1" required defaultValue={draft.guests} /></label><label className="wide">Tell us about your event <span>Optional — share anything important to your plans.</span><textarea name="vision" rows={4} maxLength={1000} defaultValue={draft.vision} /></label><label className="wide consent"><input type="checkbox" required />I agree to be contacted about this enquiry.</label><p className="wide form-privacy-note">Read our <button type="button" onClick={() => goTo('privacy')}>privacy policy</button>.</p><button className="button glow-button wide">Review callback request</button></form><p className="callback-message" role="status">{message}</p></div><LocationCard /></div></div></section>
 }
 function LumiGuide({ close, goHome, goTo }: { close: () => void, goHome: () => void, goTo: (page: Page) => void }) {
   return <aside className="lumi-panel lumi-guide" aria-label="Lumi assistant"><button onClick={close} aria-label="Close Lumi">×</button><p><strong>Lumi</strong><br />I’ll point you to the right place.</p><button onClick={() => { close(); goTo('questions') }}>Browse common questions</button><button onClick={() => { close(); goTo('sizes') }}>Explore marquee sizes</button><button onClick={() => { close(); goTo('gallery') }}>View recent events</button><button onClick={() => { close(); goHome(); window.setTimeout(() => document.getElementById('callback')?.scrollIntoView({ behavior: 'smooth' }), 0) }}>Request a callback</button></aside>
