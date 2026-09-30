@@ -56,10 +56,10 @@ const serviceCards = [
   ['Furniture Hire', 'Practical, stylish furniture to complete your event setting.', '/services/furniture-hire.jpg', '/events/family-celebrations.webp'],
 ]
 const packageCards = [
-  { title: 'The Essentials', tagline: 'Simple. Stylish. Stress-Free.', description: 'Great for small gatherings, family get-togethers, and more.', includes: ['Marquee hire', 'Tables & chairs', 'Standard lighting', 'Standard set up & collection'], image: '/packages/the-essentials.jpg', fallback: '/events/family-celebrations.webp' },
+  { title: 'The Essentials', tagline: 'Simple. Stylish. Stress-Free.', description: 'Great for small gatherings, family get-togethers, and more.', includes: ['Marquee hire', 'Tables & chairs', 'Standard lighting', 'Standard set up & collection'], image: '/packages/the-essentials.png', fallback: '/events/family-celebrations.webp' },
   { title: 'The Celebration', tagline: 'Perfect for parties & special occasions.', description: 'Ideal for birthdays, anniversaries, and private parties.', includes: ['Marquee hire', 'Tables & chairs', 'Lighting (Standard or Festoon)', 'Heaters', 'Set up & collection', 'Make it your own with customised options'], image: '/packages/the-celebration.jpg', fallback: '/events/birthday-event.webp' },
   { title: 'The Elegance', tagline: 'Ideal for weddings, christenings & anniversaries.', description: 'A beautiful setting for life’s special moments.', includes: ['Marquee hire', 'Tables & chairs with covers', 'Lighting (Standard, Festoon, Fairy Lights or Chandeliers)', 'Heaters', 'Backdrops & lighting', 'Chaffing dishes', 'Set up & collection', 'Styled to your theme and fully customised'], image: '/packages/the-elegance.jpg', fallback: '/events/wedding-event.webp' },
-  { title: 'The Premium', tagline: 'The complete experience for truly unforgettable events.', description: 'Perfect for weddings, large celebrations, and corporate events.', includes: ['Marquee hire', 'Cocktail tables', 'Tables & chairs with covers and sashes', 'Lighting (Standard, Festoon, Fairy Lights or Chandeliers)', 'Heaters', 'Backdrops & lighting', 'Chaffing dishes (with fuel)', 'Set up & collection', 'Everything customised to your requirements'], image: '/packages/the-premium.jpg', fallback: '/events/corporate-event.webp' },
+  { title: 'The Premium', tagline: 'The complete experience for truly unforgettable events.', description: 'Perfect for weddings, large celebrations, and corporate events.', includes: ['Marquee hire', 'Cocktail tables', 'Tables & chairs with covers and sashes', 'Lighting (Standard, Festoon, Fairy Lights or Chandeliers)', 'Heaters', 'Backdrops & lighting', 'Chaffing dishes (with fuel)', 'Set up & collection', 'Everything customised to your requirements'], image: '/packages/the-essentials.jpg', fallback: '/events/corporate-event.webp' },
   { title: 'The Bespoke Blueprint (Custom Package)', tagline: 'Crafted around you, down to the last detail.', description: 'Built entirely from scratch after a chat with the team so you can design the setup, layout, and style exactly how you want it.', includes: ['Fully personalised marquee sizing and layout planning', 'Choice of custom seating arrangements, themes, and decor', 'Tailored lighting, heating, and catering equipment setup', 'Dedicated event coordination from start to finish'], image: '/packages/fully-custom.png', fallback: '/main.webp' },
 ]
 const reviewCards = [['We had a great experience with the marquee and event hire service.', 'Wedding client'], ['Great service, fast and efficient and very good communication.', 'Corporate event'], ['They were very professional and understood how to work with the space we had.', 'Private event']]
@@ -74,6 +74,17 @@ const galleryItems = [
   ['Garden event', '/gallery/13.webp'],
 ]
 const statValues = [200, 5, 100, 40]
+const pagePaths: Record<Page, string> = { home: '/', sizes: '/sizes', questions: '/questions', gallery: '/gallery', packages: '/packages', privacy: '/privacy', terms: '/terms' }
+const pageSeo: Record<Page, { title: string, description: string }> = {
+  home: { title: 'Silver Lining | Marquee Hire in Aylesbury', description: 'Marquee and event hire for weddings, parties and celebrations in Aylesbury and Buckinghamshire. Call Silver Lining to plan your event.' },
+  sizes: { title: 'Marquee Sizes & Capacity | Silver Lining Aylesbury', description: 'Explore marquee sizes and guest capacities for events in Aylesbury and Buckinghamshire. Get help choosing a setup for your space.' },
+  questions: { title: 'Marquee Hire FAQs | Silver Lining Aylesbury', description: 'Answers about marquee sizes, availability, event equipment and delivery from Silver Lining Marquee & Event Hire in Aylesbury.' },
+  gallery: { title: 'Marquee & Event Hire Gallery | Silver Lining', description: 'Browse event setups and marquee inspiration from Silver Lining Marquee & Event Hire in Aylesbury, Buckinghamshire.' },
+  packages: { title: 'Marquee Hire Packages | Silver Lining Aylesbury', description: 'Compare Essentials, Celebration, Elegance, Premium and bespoke marquee hire packages for your event in Aylesbury.' },
+  privacy: { title: 'Privacy Policy | Silver Lining Marquee & Event Hire', description: 'Read how Silver Lining Marquee & Event Hire handles personal information submitted through this website.' },
+  terms: { title: 'Terms & Conditions | Silver Lining Marquee & Event Hire', description: 'Read the website, enquiry and event-hire terms for Silver Lining Marquee & Event Hire Ltd.' },
+}
+const pageForPath = (path: string): Page => (Object.entries(pagePaths).find(([, route]) => route === path.replace(/\/$/, '') || (path === '/' && route === '/'))?.[0] as Page | undefined) ?? 'home'
 
 function Logo({ goHome }: { goHome: () => void }) {
   return <button className="brand" type="button" onClick={goHome} aria-label="Go to Silver Lining home"><img src="/silver-lining-logo-cropped.jpg" alt="Silver Lining Marquee and Events logo" /></button>
@@ -286,7 +297,7 @@ function CookieConsent({ open, choose }: { open: boolean, choose: (choice: Cooki
   </aside>
 }
 function App() {
-  const [page, setPage] = useState<Page>('home')
+  const [page, setPage] = useState<Page>(() => pageForPath(window.location.pathname))
   const [menuOpen, setMenuOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [splash, setSplash] = useState(true)
@@ -310,13 +321,30 @@ function App() {
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [page])
-  const goHome = () => { setPage('home'); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
-  const goTo = (next: Page) => { setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  useEffect(() => {
+    const onPopState = () => setPage(pageForPath(window.location.pathname))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+  useEffect(() => {
+    const seo = pageSeo[page]
+    const canonical = `${siteConfig.siteUrl}${pagePaths[page]}`
+    document.title = seo.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', seo.description)
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', seo.title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', seo.description)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', seo.title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', seo.description)
+  }, [page])
+  const goHome = () => { if (window.location.pathname !== '/') window.history.pushState({}, '', '/'); setPage('home'); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const goTo = (next: Page) => { if (window.location.pathname !== pagePaths[next]) window.history.pushState({}, '', pagePaths[next]); setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   return <>
     {splash && <div className="splash" aria-hidden="true"><div className="splash-brand"><img src="/silver-lining-logo-cropped.jpg" alt="" /><BrandText /></div></div>}
-    <header className={'site-header ' + (page === 'home' && !scrolled ? 'hero-header' : '')}><div className="shell nav"><div className="brand-lockup"><Logo goHome={goHome} /><BrandText /></div><nav className="desktop-nav"><button onClick={goHome}>Home</button><button onClick={() => goTo('packages')}>Packages</button><button onClick={() => goTo('gallery')}>Gallery</button><a className="button mini glow-button" href="#callback" onClick={goHome}>Request a callback</a></nav><button className="menu-button" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button></div>{menuOpen && <nav className="mobile-nav"><button onClick={goHome}>Home</button><button onClick={() => goTo('packages')}>Packages</button><button onClick={() => goTo('gallery')}>Gallery</button><a href="#callback" onClick={goHome}>Request a callback</a></nav>}</header>
+    <header className={'site-header ' + (page === 'home' && !scrolled ? 'hero-header' : '')}><div className="shell nav"><div className="brand-lockup"><Logo goHome={goHome} /><BrandText /></div><nav className="desktop-nav"><a href="/">Home</a><a href="/packages">Packages</a><a href="/gallery">Gallery</a><a className="button mini glow-button" href="#callback" onClick={goHome}>Request a callback</a></nav><button className="menu-button" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button></div>{menuOpen && <nav className="mobile-nav"><a href="/">Home</a><a href="/packages">Packages</a><a href="/gallery">Gallery</a><a href="#callback" onClick={goHome}>Request a callback</a></nav>}</header>
     {page === 'home' ? <Home goTo={goTo} intro={splash} /> : page === 'sizes' ? <SizesPage goHome={goHome} /> : page === 'questions' ? <QuestionsPage goHome={goHome} goTo={goTo} /> : page === 'gallery' ? <GalleryPage goHome={goHome} /> : page === 'packages' ? <PackagesPage goHome={goHome} /> : <LegalPage type={page} goHome={goHome} />}
-    <footer><div className="shell footer-content"><div><Logo goHome={goHome} /><p>Silver Lining Marquee &amp; Event Hire Ltd</p><p>46 Bedgrove, Aylesbury, HP21 7BD</p><p><a href="tel:+447448730543">+44 7448 730543</a></p><div className="legal-links"><button onClick={() => goTo('privacy')}>Privacy policy</button><button onClick={() => goTo('terms')}>Terms and conditions</button><button onClick={() => setCookiePromptOpen(true)}>Cookie settings</button></div></div><div className="footer-socials"><p>Our socials</p><a href="https://www.facebook.com/p/Silver-Lining-Marquee-Event-Hire-61583988587979/" target="_blank" rel="noreferrer" aria-label="Visit Silver Lining on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5H17V3.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4V10H8.3v3h2.6v8h2.9Z" /></svg><span>Facebook</span></a></div></div></footer>
+    <footer><div className="shell footer-content"><div><Logo goHome={goHome} /><p>Silver Lining Marquee &amp; Event Hire Ltd</p><p>46 Bedgrove, Aylesbury, HP21 7BD</p><p><a href="tel:+447448730543">+44 7448 730543</a></p><div className="legal-links"><a href="/privacy">Privacy policy</a><a href="/terms">Terms and conditions</a><button onClick={() => setCookiePromptOpen(true)}>Cookie settings</button></div></div><div className="footer-socials"><p>Our socials</p><a href="https://www.facebook.com/p/Silver-Lining-Marquee-Event-Hire-61583988587979/" target="_blank" rel="noreferrer" aria-label="Visit Silver Lining on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5H17V3.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4V10H8.3v3h2.6v8h2.9Z" /></svg><span>Facebook</span></a></div></div></footer>
     <CookieConsent open={cookiePromptOpen && !splash} choose={chooseCookies} />
     <div className="lumi-wrap"><div className="lumi-hint" aria-hidden="true"><span>Hey! Click here to check out answers to common questions and explore the site.</span></div><button className="lumi" onClick={() => setChatOpen(!chatOpen)} aria-expanded={chatOpen}><span>✦</span><b>Ask Lumi</b></button></div>
     {chatOpen && <LumiGuide close={() => setChatOpen(false)} goHome={goHome} goTo={goTo} />}

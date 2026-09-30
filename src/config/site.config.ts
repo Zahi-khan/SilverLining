@@ -1,3 +1,4 @@
 export const siteConfig = {
-  contactEmail: 'lydiarodrigues85@gmail.com',
+  siteUrl: 'https://slmarqueeandevents.uk',
+  contactEmail: 'info@slmarqueeandevents.uk',
 } as const

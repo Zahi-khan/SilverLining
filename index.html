@@ -5,40 +5,59 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Silver Lining provides luxury marquee and event hire in Aylesbury, UK, for weddings, parties, family celebrations and corporate events across Buckinghamshire." />
+    <link rel="canonical" href="https://slmarqueeandevents.uk/" />
     <meta name="keywords" content="marquee hire Aylesbury, Buckinghamshire marquee hire, wedding marquee hire, party marquee hire, birthday party marquee, corporate event hire, furniture hire Aylesbury, tables and chairs hire, event décor, lighting design, marquee flooring, catering equipment hire, garden party marquee, event coordination" />
     <meta name="theme-color" content="#1B2B3C" />
-    <meta property="og:title" content="Silver Lining | Luxury Marquee & Event Hire in Aylesbury, UK" />
+    <meta property="og:title" content="Silver Lining | Marquee Hire in Aylesbury" />
     <meta property="og:description" content="Luxury marquee and event hire for memorable celebrations across Aylesbury and Buckinghamshire." />
-    <meta name="twitter:title" content="Silver Lining | Luxury Marquee & Event Hire in Aylesbury, UK" />
+    <meta property="og:url" content="https://slmarqueeandevents.uk/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:title" content="Silver Lining | Marquee Hire in Aylesbury" />
     <meta name="twitter:description" content="Luxury marquee and event hire for memorable celebrations across Aylesbury and Buckinghamshire." />
-    <title>Silver Lining | Luxury Marquee &amp; Event Hire in Aylesbury, UK</title>
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Silver Lining | Marquee Hire in Aylesbury</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "EventVenue",
-        "name": "Silver Lining Marquee & Event Hire Ltd",
-        "description": "Marquee and event equipment hire for weddings, parties, family celebrations, community occasions and corporate events across Aylesbury and Buckinghamshire.",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "46 Bedgrove",
-          "addressLocality": "Aylesbury",
-          "postalCode": "HP21 7BD",
-          "addressCountry": "GB"
-        },
-        "areaServed": ["Aylesbury", "Buckinghamshire"],
-        "openingHours": "Mo-Sa 09:00-21:00",
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Marquee and event hire services",
-          "itemListElement": [
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Marquee hire"}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Furniture hire"}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Event décor coordination"}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Event lighting design"}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Event coordination"}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Catering support"}}
-          ]
-        }
+        "@graph": [
+          {
+            "@type": "LocalBusiness",
+            "@id": "https://slmarqueeandevents.uk/#business",
+            "name": "Silver Lining Marquee & Event Hire Ltd",
+            "url": "https://slmarqueeandevents.uk/",
+            "image": "https://slmarqueeandevents.uk/main.webp",
+            "logo": "https://slmarqueeandevents.uk/silver-lining-logo-cropped.jpg",
+            "description": "Marquee and event equipment hire for weddings, parties, family celebrations, community occasions and corporate events across Aylesbury and Buckinghamshire. Sundays by appointment.",
+            "telephone": "+447448730543",
+            "email": "info@slmarqueeandevents.uk",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "46 Bedgrove",
+              "addressLocality": "Aylesbury",
+              "postalCode": "HP21 7BD",
+              "addressCountry": "GB"
+            },
+            "areaServed": [
+              {"@type": "City", "name": "Aylesbury"},
+              {"@type": "AdministrativeArea", "name": "Buckinghamshire"}
+            ],
+            "openingHoursSpecification": [{
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "opens": "09:00",
+              "closes": "21:00"
+            }],
+            "sameAs": ["https://www.facebook.com/p/Silver-Lining-Marquee-Event-Hire-61583988587979/"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://slmarqueeandevents.uk/#website",
+            "url": "https://slmarqueeandevents.uk/",
+            "name": "Silver Lining Marquee & Event Hire",
+            "publisher": {"@id": "https://slmarqueeandevents.uk/#business"},
+            "inLanguage": "en-GB"
+          }
+        ]
       }
     </script>
   </head>

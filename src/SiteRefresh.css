@@ -48,7 +48,7 @@ body {
 :root[data-theme='dark'] .hero-wedding { color: #fffdf8; }
 :root[data-theme='dark'] .hero-wedding .quiet-link { color: #fffdf8; }
 :root[data-theme='dark'] .hero-header { color: #fffdf8; }
-:root[data-theme='dark'] .hero-header .desktop-nav button, :root[data-theme='dark'] .hero-header .menu-button { color: #fffdf8; }
+:root[data-theme='dark'] .hero-header .desktop-nav button, :root[data-theme='dark'] .hero-header .desktop-nav>a:not(.button), :root[data-theme='dark'] .hero-header .menu-button { color: #fffdf8; }
 :root[data-theme='dark'] .hero-header .theme-toggle { border-color: rgba(255, 253, 248, .55); background: rgba(20, 20, 18, .24); color: #fffdf8; }
 :root[data-theme='dark'] .hero-header .theme-toggle i { background: #fffdf8; }
 :root[data-theme='dark'] .hero-header .theme-toggle b { background: #31312e; }
@@ -69,8 +69,8 @@ body {
 }
 
 .hero-header .brand { filter: invert(1) grayscale(1) contrast(1.4); }
-.hero-header .desktop-nav button, .hero-header .menu-button { color: var(--ivory); }
-.hero-header .desktop-nav button, .hero-header .quiet-link { text-decoration-color: rgba(255, 253, 248, .55); }
+.hero-header .desktop-nav button, .hero-header .desktop-nav>a:not(.button), .hero-header .menu-button { color: var(--ivory); }
+.hero-header .desktop-nav button, .hero-header .desktop-nav>a:not(.button), .hero-header .quiet-link { text-decoration-color: rgba(255, 253, 248, .55); }
 .detail-page { padding-top: 148px; }
 #callback { scroll-margin-top: 92px; }
 
